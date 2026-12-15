@@ -53,6 +53,12 @@ export function t8Bass(p: Prm, step: number): T8Bass {
   const k = `STEP ${step}`, s = p.field(k, 'STATE');
   return s === 0 ? { kind: 'rest' } : s === 2 ? { kind: 'hold' } : { kind: 'note', note: p.field(k, 'NOTE'), accent: p.field(k, 'ACCENT') === 1, slide: p.field(k, 'SLIDE') === 1 };
 }
+export function setT8Bass(p: Prm, step: number, b: T8Bass): void {
+  const k = `STEP ${step}`, set = (n: string, v: number): void => p.setField(k, n, v);
+  t8Bass(p, step); // refuse to write over something we couldn't read
+  if (b.kind === 'note') { if (b.note < 12 || b.note > 96) throw new Error('The T-8 plays bass notes from C0 to C7.'); set('NOTE', b.note); }
+  set('STATE', b.kind === 'rest' ? 0 : b.kind === 'hold' ? 2 : 1); set('ACCENT', b.kind === 'note' && b.accent ? 1 : 0); set('SLIDE', b.kind === 'note' && b.slide ? 1 : 0);
+}
 export const tempo = (p: Prm): number | undefined => p.has('TEMPO') ? p.int('TEMPO') / 100 : undefined;
 
 /** One drum step, stored as five characters: on, velocity, sub step, chance, sub-step chance. `A` is ten. */

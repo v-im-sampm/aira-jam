@@ -1,6 +1,6 @@
 # Jam
 
-Back up, compare and restore patterns on the Roland T-8, J-6, S-1 and P-6, one unit at a time. It runs entirely in the browser and sends nothing anywhere.
+Back up, compare and restore patterns on the Roland T-8, J-6, S-1 and P-6, one unit at a time, and edit and play T-8 patterns. It runs entirely in the browser and sends nothing anywhere.
 
 Not made or endorsed by Roland. Product names are used only to say what it works with.
 

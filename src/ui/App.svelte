@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Library from './Library.svelte';
+  import EditorT8 from './EditorT8.svelte';
   import Transfer from './Transfer.svelte';
   import { app, count } from './state.svelte.ts';
   onMount(() => { void app.start(); });
@@ -18,13 +19,14 @@
     <span class="name">Jam</span>
     <nav aria-label="Main">
       <a href="#/library/{app.unit}" aria-current={app.screen === 'library' ? 'page' : undefined}>Library</a>
+      <a href="#/edit/t8" aria-current={app.screen === 'edit' ? 'page' : undefined}>T-8 editor</a>
       <a href="#/transfer/{app.unit}" aria-current={app.screen === 'transfer' ? 'page' : undefined}>Transfer{#if waiting}<span class="badge num" aria-hidden="true">{waiting}</span><span class="sr">, {count(waiting, 'unit')} with patterns waiting</span>{/if}</a>
     </nav>
   </header>
   {#if app.broken}<main><h1>Jam can&rsquo;t start here</h1><p class="lead">{app.broken} Private windows often block storage, so try a normal window in Chrome or Edge.</p></main>
   {:else if app.ready}
     <div class="says" role="status">{#if app.notice}<p>{app.notice} <button class="btn plain" onclick={() => { app.notice = ''; }}>Dismiss</button></p>{/if}</div>
-    {#if app.screen === 'library'}<Library />{:else}<Transfer />{/if}
+    {#if app.screen === 'library'}<Library />{:else if app.screen === 'edit'}<EditorT8 />{:else}<Transfer />{/if}
   {/if}
 </div>
 {#if over}<div class="drop" aria-hidden="true"><h2>Drop your backups to add them</h2></div>{/if}
@@ -36,6 +38,7 @@
   nav a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 22px; color: inherit; font-weight: 500; text-decoration: none; }
   nav a:hover { background: var(--raised); }
   nav a[aria-current] { background: var(--light); color: var(--ink); font-weight: 600; }
+  @media (max-width: 480px) { header { gap: 8px; } nav a { padding: 0 12px; white-space: nowrap; } }
   .badge { min-width: 24px; padding: 1px 6px; border-radius: 12px; background: var(--light); color: var(--ink); font-size: 14px; font-weight: 700; text-align: center; }
   a[aria-current] .badge { background: var(--ink); color: var(--light); }
   .says:empty { display: none; }

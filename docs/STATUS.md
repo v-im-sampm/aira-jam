@@ -6,6 +6,8 @@ Last updated December 15, 2026.
 
 - **Library.** Add backups as zips or folders, or read a unit directly. Every pattern is drawn. Compare two dates, copy one pattern to another slot, put a whole backup back, add notes, export everything.
 - **Transfer.** Guided back up, write and check for all four units, with a hand-copy route for browsers that can't open drives.
+- **T-8 editor.** Drums and bass: loudness, chance, repeats, flam, accents, slides, holds, separate lengths, swing, undo. Six drum styles and a bass line generator that follows a key. Changes are kept automatically and wait for the next write.
+- **T-8 playback.** Three ways: stand-in sounds in the browser, the T-8's own sounds over MIDI, or the T-8's own sequencer following Jam's clock.
 - **Tests.** Core tests pass on made-up files and on a real set from all four units (272 files). Browser tests cover whole journeys on a pretend drive.
 
 ## Not proven
@@ -16,14 +18,24 @@ Nobody has run this on a real unit yet. The owner needs to check:
 - [ ] The same on the J-6, S-1 and P-6.
 - [ ] P-6: does a backup really leave out empty patterns? One real backup had 16 of 64.
 - [ ] P-6: does a chance of `13` play on the first of every two passes?
+- [ ] T-8 sounds: does the right drum play for each row (Tom and Clap are inferred), and do shuffle, flam and repeats feel close to the unit's own playback?
+- [ ] T-8 sequencer: does it switch pattern, start, stay in time for 30 minutes and stop?
+- [ ] Stand-in sounds: nobody has judged them by ear yet.
 - [ ] Each unit: play a note and switch pattern with `tools/midi-check.html`.
 - [ ] Chrome and Edge writing to the units' small drives on Windows and Mac.
 
 ## Next
 
-1. The T-8 editor, starting from `design/screens/EditorT8.png`.
-2. Live playback through the connected unit. `tools/midi-check.html` has a working clock to start from.
-3. The S-1 live view.
+1. Fix whatever the hardware checks above turn up.
+2. The J-6 editor, from `design/screens/EditorJ6.png`. `data/j6-chord-sets.json` has every chord and `data/j6-styles.json` the playing styles. Add a `setJ6Step` beside `j6Step` in `src/core/meaning.ts`. `player.svelte.ts` is written for the T-8 and needs splitting so the J-6 can use its clock.
+3. The S-1 live view and sounds. `design/mockups/SoundsS1.dc.html` has a working synth and 24 presets to port.
+4. P-6 patterns, then samples.
+
+## Known gaps
+
+- The editor's key isn't remembered between visits and isn't shared with other units yet.
+- On a phone the step grid scrolls sideways. The mockup shows eight steps at a time instead.
+- Older backups can be copied from but not opened in the editor.
 
 ## Ideas not agreed yet
 

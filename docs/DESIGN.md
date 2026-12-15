@@ -5,7 +5,7 @@
 | Picture | Screen | Built |
 |---|---|---|
 | `Main`, `RigPhone` | Jam: all four units together | No, last phase |
-| `EditorT8`, `EditorPhone` | T-8 editor | See `STATUS.md` |
+| `EditorT8`, `EditorPhone` | T-8 editor | Yes |
 | `EditorJ6`, `EditorP6` | J-6 and P-6 editors | No |
 | `LiveS1` | S-1 live view, both ways over MIDI | No |
 | `InspectorS1` | Every S-1 setting in the file | No |

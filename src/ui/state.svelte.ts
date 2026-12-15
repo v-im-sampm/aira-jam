@@ -11,7 +11,7 @@ export const words = (e: unknown): string => { const m = e instanceof Error ? e.
 class WrongUnit extends Error {}
 export type Stage = 'start' | 'review' | 'restart' | 'press' | 'wait' | 'done' | 'checked';
 export interface Flow { unit: UnitId; mode: 'back up' | 'write' | 'check'; stage: Stage; saved?: Saved; plan?: Plan; wrong?: number[]; handed?: boolean }
-export type Screen = 'library' | 'transfer';
+export type Screen = 'library' | 'edit' | 'transfer';
 
 class State {
   ready = $state(false);
@@ -21,6 +21,8 @@ class State {
   written = $state.raw<Partial<Record<UnitId, Written>>>({});
   screen = $state<Screen>('library');
   unit = $state<UnitId>('t8');
+  /** The pattern open in the editor. */
+  slot = $state(0);
   /** Which backup the library shows for each unit. Undefined means the newest. */
   showing = $state<Partial<Record<UnitId, string>>>({});
   flow = $state.raw<Flow | undefined>();
@@ -34,7 +36,7 @@ class State {
   #open = new Map<string, Backup>();
 
   async start(): Promise<void> {
-    const route = (): void => { const [, s, u] = location.hash.split('/'); this.screen = s === 'transfer' ? 'transfer' : 'library'; if (UNIT_IDS.includes(u as UnitId)) this.unit = u as UnitId; };
+    const route = (): void => { const [, s, u] = location.hash.split('/'); this.screen = s === 'transfer' || s === 'edit' ? s : 'library'; if (UNIT_IDS.includes(u as UnitId)) this.unit = u as UnitId; };
     route(); addEventListener('hashchange', route);
     try { this.#lib = await Library.open(); await this.reload(); this.ready = true; } catch (e) { this.broken = `This browser isn’t letting Jam keep backups. ${words(e)}`; return; }
     addEventListener('focus', () => { if (!this.busy) void this.reload(); });

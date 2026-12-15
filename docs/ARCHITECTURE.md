@@ -16,6 +16,8 @@ One TypeScript codebase, built by Vite into a single HTML file. No server.
 | `units.ts` | Facts about each unit: file names, line counts, buttons, MIDI channels, colour |
 | `backup.ts` | Finds backups in a folder or zip. `Backup` holds the original bytes plus edits |
 | `meaning.ts` | What the numbers mean: drum steps, bass steps, chords, chances |
+| `t8-play.ts` | Which sounds a T-8 step makes, and when |
+| `t8-generate.ts` | Drum styles, bass lines and musical keys |
 | `summary.ts` | Small pictures of patterns and plain-words differences |
 | `drive.ts` | Reads `BACKUP`, writes `RESTORE`, reads it back and compares |
 | `transfer.ts` | `Change` (a waiting pattern with its own bytes) and `plan()`, which works out a write before it happens |
@@ -31,6 +33,10 @@ One TypeScript codebase, built by Vite into a single HTML file. No server.
 6. "Check it" reads the unit again and compares with what was sent.
 
 The P-6 backs up and restores in different modes, so its write has an extra restart step and asks for the drive twice.
+
+## Playing
+
+`player.svelte.ts` owns the clock. A worker wakes it every 20 ms, and it queues sounds or MIDI 110 ms ahead with exact times, so a busy page doesn't make playback stumble. It asks the editor for the current pattern at every step, so edits are heard straight away. `voices.ts` makes the stand-in sounds with Web Audio. Pressing Stop replaces the whole sound graph, which drops anything already queued.
 
 ## Browser support
 

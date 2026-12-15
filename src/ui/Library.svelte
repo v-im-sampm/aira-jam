@@ -108,6 +108,7 @@
             {:else}
               <p>{tile.sum.empty ? 'Empty' : `${count(tile.sum.steps, 'step')}${tile.sum.bpm ? `, ${tile.sum.bpm} BPM` : ''}`}</p>
               {#if !tile.sum.empty}<div class="pic" style:background={unit.color}><Thumb picture={tile.sum.picture} height={120} /></div>{/if}
+              {#if app.unit === 't8' && isNewest}<button class="btn solid" onclick={() => { app.slot = picked!; app.go('edit', 't8'); }}>Play and edit it</button>{/if}
               {#if other}<div><h3>Compared with {when(other.takenAt)}</h3>
                 {#if changes?.length}<ul class="diff">{#each changes.slice(0, 12) as d}<li><span>{d.name}</span><span class="num">{#if d.to !== undefined}{d.from} &rarr; {d.to}{:else}{d.detail}{/if}</span></li>{/each}</ul>{#if changes.length > 12}<p>And {changes.length - 12} more settings.</p>{/if}
                 {:else}<p>{changes ? 'The same in both.' : 'It isn’t in that backup.'}</p>{/if}</div>{/if}

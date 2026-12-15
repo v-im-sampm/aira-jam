@@ -33,7 +33,7 @@ Nobody has run this on a real unit yet. The owner needs to check:
 
 ## Known gaps
 
-- The editor's key isn't remembered between visits and isn't shared with other units yet.
+- The editor's key is remembered in the browser but isn't shared with other units yet.
 - On a phone the step grid scrolls sideways. The mockup shows eight steps at a time instead.
 - Older backups can be copied from but not opened in the editor.
 

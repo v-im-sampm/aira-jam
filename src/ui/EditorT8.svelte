@@ -22,7 +22,9 @@
   /** The bass grid shows notes from `low` up to `low + span`. */
   let low = $state(33), span = $state(24);
   let page = $state(0), style = $state<Style>('House'), busy = $state(60);
-  let key = $state<Key>({ root: 9, scale: 'minor' });
+  let key = $state<Key>(rememberedKey());
+  function rememberedKey(): Key { try { const k = JSON.parse(localStorage.getItem('jam-key') ?? '') as Key; if (KEYS[k.root] && (k.scale === 'minor' || k.scale === 'major')) return { root: k.root, scale: k.scale }; } catch { /* first visit, or storage is blocked */ } return { root: 9, scale: 'minor' }; }
+  $effect(() => { const k = JSON.stringify(key); try { localStorage.setItem('jam-key', k); } catch { /* it just won't be remembered */ } });
   let lastEdit = { what: '', at: 0 };
 
   // Open the slot: unsaved work if there is any, otherwise what's on the unit.

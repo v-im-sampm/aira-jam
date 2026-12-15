@@ -10,6 +10,14 @@ Not made or endorsed by Roland. Product names are used only to say what it works
 
 Download **Jam** from the latest run on the Actions tab, or build it, and open the HTML file in Chrome or Edge on a computer. Other browsers can look through backups, but files have to be copied by hand.
 
+## Drum patterns
+
+The pattern book's 170 drum patterns (247 bars) come from **[Pocket Operations](https://shittyrecording.studio/)**, a collection of drum machine patterns compiled by **Paul Wenzel**. The 2019 edition is released under [Creative Commons Attribution (CC BY)](https://www.lulu.com/shop/paul-wenzel/pocket-operations/paperback/product-1p7rp7wy.html). The book is free to download, and its author asks readers who find it useful to consider donating to Tree Trust.
+
+They were typed up as data by **Jan Forst** for **[Pocket Patterns](https://darosh.github.io/pocket-patterns/)** ([source](https://github.com/darosh/pocket-patterns), MIT).
+
+Jam changes them only to fit the T-8: drums it doesn't have are played by the closest one it does, and the app says so each time. The suggested tempos are Jam's, not the book's. Neither author endorses this project. Full terms are in [data/LICENSE-pocket-operations.txt](data/LICENSE-pocket-operations.txt).
+
 ## Build it
 
     npm ci

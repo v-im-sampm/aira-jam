@@ -20,6 +20,7 @@ Agreed with the owner unless marked as ours.
 |---|---|---|
 | [T-8 Editor](https://github.com/wcmCloud/Roland-Aira-Compact-T8) | MIT or GPL-3 | T-8 format; code may be reused under MIT with notice |
 | [j6-chords](https://github.com/nicc/j6-chords) | MIT | Chord tables and styles in `data/` |
+| [Pocket Operations](https://shittyrecording.studio/) via [Pocket Patterns](https://github.com/darosh/pocket-patterns) | CC BY (2019 edition) and MIT | 170 drum patterns in `data/`, with credit in the app and the README. The later editions say only "some rights reserved", so don't add patterns from them without checking |
 | [PyP6](https://github.com/j0kerpack/Roland-P6-sample-manager) and the [HomoHabilis fork](https://github.com/HomoHabilis/Roland-P6-files-manager) | MIT | P-6 formats and sample limits; reusable with notice |
 | [rp6](https://github.com/mono4loop/rp6) | MIT | P-6 MIDI behaviour |
 | [Synths](https://github.com/russellyvr/Synths) | MIT | S-1 findings checked on hardware |

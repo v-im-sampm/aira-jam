@@ -39,9 +39,15 @@ test('app sounds really make sound and stop', async ({ page }) => {
   await page.getByRole('button', { name: 'Stop', exact: true }).click(); await expect.poll(level).toBeLessThan(0.001); await expect(page.locator('.cell.now')).toHaveCount(0);
 });
 test('T-8 sounds sends notes on the right channels, evenly spaced, and silences them on stop', async ({ page }) => {
-  await fakeMidi(page); await openEditor(page); await page.getByRole('button', { name: 'New drums' }).click(); await page.getByRole('button', { name: 'T-8 sounds' }).click(); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.waitForTimeout(2500); await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await fakeMidi(page); await openEditor(page); await page.getByRole('button', { name: 'New drums' }).click(); await page.getByRole('slider', { name: /Swing/ }).fill('0'); await page.getByRole('button', { name: 'T-8 sounds' }).click(); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.waitForTimeout(2500); await page.getByRole('button', { name: 'Stop', exact: true }).click();
   const all = await sent(page), kicks = all.filter(([d]) => d[0] === 0x99 && d[1] === 36).map(([, t]) => t); expect(kicks.length).toBeGreaterThan(3); for (const [d] of all) expect([0x90, 0x80, 0x91, 0x81, 0x99, 0x89, 0xb1, 0xb9]).toContain(d[0]);
   for (let i = 1; i < kicks.length; i++) { const steps = (kicks[i]! - kicks[i - 1]!) / 125; expect(Math.abs(steps - Math.round(steps))).toBeLessThan(0.001); } expect(all.slice(-4).every(([d]) => d[0]! >> 4 === 0xb)).toBe(true);
+});
+test('picking a style sets its tempo, even while playing, and new drums leave your own tempo alone', async ({ page }) => {
+  await fakeMidi(page); await openEditor(page); const tempo = page.getByRole('spinbutton', { name: 'Tempo' }), drums = page.getByRole('button', { name: 'New drums' });
+  await page.getByRole('button', { name: 'T-8 sequencer' }).click(); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.getByRole('button', { name: /^Hip-hop/ }).click(); await expect(tempo).toHaveValue('90'); await page.waitForTimeout(900);
+  const ticks = (await sent(page)).filter(([d]) => d[0] === 0xf8).map(([, t]) => t); expect(Math.abs(ticks.at(-1)! - ticks.at(-2)! - 60000 / 90 / 24)).toBeLessThan(0.01); await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await tempo.fill('97'); await tempo.blur(); await drums.click(); await expect(tempo).toHaveValue('97'); await page.getByRole('button', { name: /^Reggae/ }).click(); await expect(tempo).toHaveValue('75'); await accessible(page);
 });
 test('T-8 sequencer picks the pattern, then sends start, 24 ticks a beat, and stop', async ({ page }) => {
   await fakeMidi(page); await openEditor(page); await page.locator('.title select').selectOption({ label: '2-3' }); await page.getByRole('button', { name: 'T-8 sequencer' }).click(); await page.getByRole('button', { name: 'Play', exact: true }).click(); await page.waitForTimeout(1500); await page.getByRole('button', { name: 'Stop', exact: true }).click();
@@ -50,4 +56,12 @@ test('T-8 sequencer picks the pattern, then sends start, 24 ticks a beat, and st
 test('says so when the T-8 isn’t there, and works at phone width', async ({ page }) => {
   await fakeMidi(page, 'Something else'); await page.setViewportSize({ width: 390, height: 844 }); await openEditor(page); await page.getByRole('button', { name: 'T-8 sounds' }).click(); await expect(page.getByRole('alert')).toContainText('No T-8 found'); await expect(page.getByRole('button', { name: 'App sounds' })).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390); await accessible(page);
+});
+test('the pattern book plays without touching your pattern, and Use it is one undo', async ({ page }) => {
+  await fakeMidi(page); await openEditor(page); const kept = page.locator('.title p'), tempo = page.getByRole('spinbutton', { name: 'Tempo' }); await page.getByRole('button', { name: 'T-8 sequencer' }).click(); await page.getByRole('button', { name: 'Open the pattern book' }).click(); await accessible(page);
+  await page.getByRole('searchbox').fill('amen'); await page.getByRole('button', { name: 'Amen Break, A then B' }).click(); await page.waitForTimeout(900); const notes = (await sent(page)).filter(([d]) => d[0] === 0x99); expect(notes.length).toBeGreaterThan(3); expect((await sent(page)).some(([d]) => d[0] === 0x91)).toBe(false); await accessible(page);
+  await page.getByRole('button', { name: 'Close', exact: true }).click(); await expect(kept).toHaveText('The same as on the T-8.'); await expect(tempo).toHaveValue('120');
+  await page.getByRole('button', { name: 'Open the pattern book' }).click(); await page.getByRole('group', { name: 'Chapter' }).getByRole('button', { name: 'Drum And Bass' }).click(); await page.getByRole('button', { name: 'Drum And Bass 1, A then B' }).click(); await page.getByRole('button', { name: 'Use it' }).click();
+  await expect(kept).toContainText('Changed'); await expect(tempo).toHaveValue('174'); await expect(page.getByRole('group', { name: 'Steps shown' })).toBeVisible(); await page.getByRole('button', { name: 'Undo' }).click(); await expect(kept).toHaveText('The same as on the T-8.');
+  await page.setViewportSize({ width: 390, height: 844 }); await page.getByRole('button', { name: 'Open the pattern book' }).click(); await page.getByRole('searchbox').fill('rumba'); await page.getByRole('button', { name: /^Rumba/ }).click(); await expect(page.locator('.foot')).toContainText('rim is played by a quiet snare'); await accessible(page); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

@@ -7,35 +7,35 @@ type Part = 'BD' | 'SD' | 'HT' | 'CH' | 'OH' | 'LT';
  * Each style has several parts for every drum. A new pattern combines one of each, then adds its own changes, so there
  * are thousands of results per style. One character is a sixteenth: 1 to 9 is loudness and a dot is silence.
  */
-interface Recipe { swing: number[]; parts: Record<Part, string[]> }
+interface Recipe { /** A usual tempo for the style, in beats a minute. */ bpm: number; swing: number[]; parts: Record<Part, string[]> }
 const NONE = '................';
 const STYLES = {
-  House: { swing: [0, 0, 20, 40], parts: {
+  House: { bpm: 124, swing: [0, 0, 20, 40], parts: {
     BD: ['9...9...9...9...', '9...9...9...9..5', '9...9...9..59...', '9...9..59...9...', '9..59...9...9.5.'],
     SD: [NONE, NONE, '..............3.', '.......3.....3..', '...3..3....3..3.'], HT: ['....8.......8...', '....8.......8..4', '....8..3....8...', '............8...', '....8.......8.4.'],
     CH: ['4.5.4.5.4.5.4.5.', '5455545554555455', '4..54..54..54..5', '5.655.655.655.65', NONE], OH: ['..7...7...7...7.', '..7...7...7...77', '..........7.....', '......7.......7.', '..7.......7.....'],
     LT: [NONE, '..........5..5..', '...5..5.........', '......5..5....5.', '.5....5....5....'] } },
-  Techno: { swing: [0, 0, 0, 20], parts: {
+  Techno: { bpm: 132, swing: [0, 0, 0, 20], parts: {
     BD: ['9...9...9...9...', '9...9...9...9.6.', '9...9...9.5.9...', '9..69...9..69...', '9...9..69...9.67'],
     SD: [NONE, '...3..3....3..3.', '......4.......4.', '..........4..4.4'], HT: ['....6.......6...', '............7...', '....6..3....6.3.', NONE],
     CH: ['5353535353535353', '..6...6...6...6.', '5.535.535.535.53', '.5.5.5.5.5.5.5.5', '6.36.36.36.36.36'], OH: ['..6...6...6...6.', '......6.......6.', '..............6.', NONE],
     LT: ['..4..4..4.4..4..', '4..4..4..4..4.4.', '...5...5...5...5', '5.5..5.5..5.5...', NONE] } },
-  'Hip-hop': { swing: [80, 100, 120, 140], parts: {
+  'Hip-hop': { bpm: 90, swing: [80, 100, 120, 140], parts: {
     BD: ['9......6..9.....', '9.9.......9..6..', '9..6......99....', '9.....9...9.....', '9.......9.9....6', '9..9..9...9.....'],
     SD: ['....9.......9...', '....9..3....9..3', '....9.......9.4.', '....9....3..9...'], HT: [NONE, NONE, '....5.......5...', '............6...'],
     CH: ['7.5.7.5.7.5.7.5.', '7.577.5.7.577.5.', '7575757575757575', '7..57..57..57.5.', '7.5.7.557.5.7.55'], OH: ['..............6.', '......6.........', '..........6.....', NONE],
     LT: [NONE, NONE, '.............5.5', '..........4.....'] } },
-  Electro: { swing: [0, 0, 0, 20], parts: {
+  Electro: { bpm: 128, swing: [0, 0, 0, 20], parts: {
     BD: ['9.....9...9.....', '9..9......9..9..', '9.....9.9.....9.', '9..9..9....9....', '9.......9..9..9.', '9.9....9..9.....'],
     SD: ['....9.......9...', '....9.......9..5', '....9..5....9...'], HT: [NONE, '....6.......6...', '....6......66...', '..............66'],
     CH: ['7.7.7.7.7.7.7.7.', '7757775777577757', '7.77.77.7.77.77.', '7575757575757575', '..7...7...7...7.'], OH: ['..........7.....', '......7.......7.', '..7.......7.....', NONE],
     LT: ['...5..5.......5.', '..........5.5.55', '.....5.5.....5.5', '5..5..5.5..5..5.', NONE] } },
-  Breaks: { swing: [0, 40, 60, 80], parts: {
+  Breaks: { bpm: 130, swing: [0, 40, 60, 80], parts: {
     BD: ['9.9.......99....', '9.9....9..9.....', '9......9..9..9..', '9.9...9...9.9...', '9..9......9.9..9', '9.....9..9.9....'],
     SD: ['....9..4.4..9..4', '....9..3.3..9...', '....9....4..9.4.', '....9.4..4....9.', '....9..4....9.44'], HT: [NONE, NONE, '....4.......4...'],
     CH: ['7.7.7.7.7.7.7.7.', '7.777.7.7.777.7.', '7.7.7.7.7.7.7.77', '7575757575757575', '7..77..77.7.7.7.'], OH: [NONE, '..........6.....', '......6.........', '..............6.'],
     LT: [NONE, NONE, '.............5.5', '...........5.5.5'] } },
-  Reggae: { swing: [60, 80, 100, 120], parts: {
+  Reggae: { bpm: 75, swing: [60, 80, 100, 120], parts: {
     BD: ['........9.......', '9...9...9...9...', '9.......9.......', '......6.9.......', '........9.....5.', '9.....5.9.....5.'],
     SD: ['........9.......', '........9..4....', '........9.....4.', '........9..3..3.'], HT: [NONE, '........5.......', '....4...........', '...4..4.........'],
     CH: ['7.7.7.7.7.7.7.7.', '7..77..77..77..7', '..7...7...7...7.', '7.5.7.577.5.7.5.', '7.757.757.757.75'], OH: ['..........7.....', '..............7.', '..7.......7.....', '......7.........', NONE],
@@ -43,6 +43,7 @@ const STYLES = {
 } satisfies Record<string, Recipe>;
 export type Style = keyof typeof STYLES;
 export const STYLE_NAMES = Object.keys(STYLES) as Style[];
+export const styleTempo = (s: Style): number => STYLES[s].bpm;
 
 const PARTS: Part[] = ['BD', 'SD', 'HT', 'CH', 'OH', 'LT'];
 const OFF: T8Hit = { on: false, velocity: 0, subStep: 'off', chance: 100, subChance: 100 };
@@ -88,11 +89,15 @@ export function generateDrums(p: Prm, style: Style, busy = 0.6, random: () => nu
 }
 /** Keeps the pattern but adds, drops or moves a few hits. The first beat and the loudest hits stay put. */
 export function varyDrums(p: Prm, random: () => number = Math.random): void {
-  const before = p.clone(), g = read(p), long = p.int('LENGTH'), goal = 3 + Math.floor(random() * 3);
+  const before = p.clone(), g = read(p), long = p.int('LENGTH'), hits = PARTS.reduce((n, d) => n + g[d].filter((h) => h.on).length, 0);
+  // In proportion, so a sparse pattern isn't rewritten. A moved hit counts twice, so the sparsest ones only gain or lose hits.
+  const goal = Math.min(5, Math.max(1, Math.round(hits * (0.12 + random() * 0.1)))), moves = hits > 5;
   for (let k = 0, done = 0; k < 200 && done < goal; k++) {
     const d = pick(PARTS, random), i = Math.floor(random() * long), h = g[d][i]!, used = g[d].some((x) => x.on); if (i === 0 || !used) continue;
-    if (h.on) { if (h.velocity >= 90 && random() < 0.8) continue; const to = i + (random() < 0.5 ? 1 : -1); g[d][i] = OFF; if (random() < 0.6 && to > 0 && to < long && !g[d][to]!.on) g[d][to] = h; done++; }
-    else if (random() < 0.5) { g[d][i] = strike(d === 'BD' ? 7 : 4, random); done++; }
+    // Hats share an instrument, so adding one on top of the other would quietly remove it.
+    const other = d === 'OH' ? 'CH' : d === 'CH' ? 'OH' : undefined, clash = (k: number): boolean => !!other && !!g[other][k]?.on;
+    if (h.on) { if (hits < 4 || h.velocity >= 90 && random() < 0.8) continue; const to = i + (random() < 0.5 ? 1 : -1); g[d][i] = OFF; if (moves && random() < 0.6 && to > 0 && to < long && !g[d][to]!.on && !clash(to)) g[d][to] = h; done++; }
+    else if (!clash(i) && random() < 0.5) { g[d][i] = strike(d === 'BD' ? 7 : 4, random); done++; }
   }
   tidy(g); for (const d of PARTS) g[d].forEach((h, i) => setT8Hit(p, i + 1, d, h));
   if (difference(before, p) === 0) { const i = Math.min(long, 3); setT8Hit(p, i, 'CH', t8Hit(p, i, 'CH').on ? OFF : { ...OFF, on: true, velocity: 50 }); }

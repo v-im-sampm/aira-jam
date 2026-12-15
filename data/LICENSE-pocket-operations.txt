@@ -1,0 +1,40 @@
+pocket-operations.json
+
+The drum patterns are from "Pocket Operations: A Collection of Drum Machine Patterns", compiled by Paul Wenzel,
+first edition, 2019. Some Rights Reserved, Creative Commons Attribution (CC BY). The listing doesn't state a version.
+
+  The book:     https://shittyrecording.studio/
+  The licence:  https://www.lulu.com/shop/paul-wenzel/pocket-operations/paperback/product-1p7rp7wy.html
+  About CC BY:  https://creativecommons.org/licenses/by/4.0/
+
+They were typed up as data by Jan Forst for Pocket Patterns (https://github.com/darosh/pocket-patterns), whose licence
+is below.
+
+Changes made for Jam: the file was rearranged so the bars of one pattern sit together. No hits were changed in the file.
+When a pattern is loaded, drums the T-8 doesn't have are given to the closest one it does. Jam says so on screen.
+
+Neither author endorses this project.
+
+----------------------------------------------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2020 Jan Forst
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

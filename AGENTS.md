@@ -21,7 +21,7 @@ Node 22.18 or later (tests run TypeScript directly).
     npm ci
     npm run dev          # work on it
     npm run types        # TypeScript and Svelte checks; must be clean
-    npm test             # core tests, about 2 seconds
+    npm test             # core tests, about 20 seconds
     npx playwright install chromium   # once
     npm run test:e2e     # builds, then drives the real app in Chromium
     npm run check        # all of the above

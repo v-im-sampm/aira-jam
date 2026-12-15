@@ -4,7 +4,7 @@ One TypeScript codebase, built by Vite into a single HTML file. No server.
 
     src/core   file formats, drive access, library, transfer planning. Runs in Node.
     src/ui     Svelte 5 screens. state.svelte.ts holds all shared state.
-    data       J-6 chord tables and playing styles (from the manual, MIT transcription)
+    data       J-6 chord tables and playing styles, and the drum pattern book, with their licences
     test       core tests (node --test)      e2e   whole journeys (Playwright)
     design     approved mockups              tools  standalone helpers
 
@@ -17,6 +17,7 @@ One TypeScript codebase, built by Vite into a single HTML file. No server.
 | `backup.ts` | Finds backups in a folder or zip. `Backup` holds the original bytes plus edits |
 | `meaning.ts` | What the numbers mean: drum steps, bass steps, chords, chances |
 | `t8-play.ts` | Which sounds a T-8 step makes, and when |
+| `t8-book.ts` | Fits patterns from the book to the T-8's drums, and suggests tempos |
 | `t8-generate.ts` | Drum styles, bass lines and musical keys |
 | `summary.ts` | Small pictures of patterns and plain-words differences |
 | `drive.ts` | Reads `BACKUP`, writes `RESTORE`, reads it back and compares |

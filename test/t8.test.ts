@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { Backup } from '../src/core/backup.ts'; import { setT8Bass, setT8Hit, t8Bass, t8Hit, T8_DRUMS } from '../src/core/meaning.ts';
-import { difference, generateBass, generateDrums, inKey, STYLE_NAMES, varyDrums } from '../src/core/t8-generate.ts'; import { hitSounds, t8Step } from '../src/core/t8-play.ts';
+import { difference, generateBass, generateDrums, inKey, STYLE_NAMES, styleTempo, varyDrums } from '../src/core/t8-generate.ts'; import { hitSounds, t8Step } from '../src/core/t8-play.ts';
 import { sampleBackup } from './fixtures.ts'; import { load } from './backups.ts';
 const pattern = (i = 0) => { const b = Backup.from(sampleBackup('t8')); return { drums: b.read(i, 'rhythm'), bass: b.read(i, 'bass') }; };
 const blank = () => { const p = pattern(); for (let s = 1; s <= 32; s++) { setT8Bass(p.bass, s, { kind: 'rest' }); for (const d of T8_DRUMS) setT8Hit(p.drums, s, d, { on: false, velocity: 0, subStep: 'off', chance: 100, subChance: 100 }); } p.drums.set('SHUFFLE', 0); p.drums.set('LENGTH', 16); p.bass.set('LENGTH', 16); return p; };
@@ -35,6 +35,7 @@ test('new drums are clearly different from what they replace, in which hits play
     assert.ok(least >= 0.3, `${style} ${long}: ${least.toFixed(2)}`); assert.ok(seen.size >= 38, `${style} ${long}: ${seen.size} of 40 were different`);
   }
 });
+test('every style has a tempo the T-8 can play', () => { for (const s of STYLE_NAMES) assert.ok(styleTempo(s) >= 40 && styleTempo(s) <= 240, s); });
 test('busier settings make more hits', () => { for (const style of STYLE_NAMES) { const hits = (busy: number): number => { let n = 0; for (let k = 0; k < 60; k++) { const p = pattern().drums; p.set('LENGTH', 16); generateDrums(p, style, busy); for (let s = 1; s <= 16; s++) for (const d of T8_DRUMS) if (d !== 'AC' && t8Hit(p, s, d).on) n++; } return n; }; assert.ok(hits(1) > hits(0) * 1.15, style); } });
-test('a small change keeps most of the pattern and the first beat', () => { for (let k = 0; k < 100; k++) { const p = pattern(k % 16).drums; generateDrums(p, STYLE_NAMES[k % 6]!); const was = p.clone(); varyDrums(p); const d = difference(was, p); assert.ok(d > 0 && d < 0.6, String(d)); assert.equal(t8Hit(p, 1, 'BD').on, t8Hit(was, 1, 'BD').on); assert.equal(p.raw('SHUFFLE'), was.raw('SHUFFLE')); } });
+test('a small change keeps most of the pattern and the first beat', () => { const all = Array.from({ length: 16 }, (_, i) => pattern(i).drums); for (let k = 0; k < 1500; k++) { const p = all[k % 16]!.clone(); generateDrums(p, STYLE_NAMES[k % 6]!, k % 11 / 10); const was = p.clone(); varyDrums(p); const d = difference(was, p); assert.ok(d > 0 && d <= 0.5, String(d)); assert.equal(t8Hit(p, 1, 'BD').on, t8Hit(was, 1, 'BD').on); assert.equal(p.raw('SHUFFLE'), was.raw('SHUFFLE')); } });
 test('loudness 0 and chance 0 are silent, and repeats end before the next one', () => { assert.deepEqual(hitSounds('BD', { ...hit, velocity: 0, subStep: '1/2' }, { accent: true }), []); assert.deepEqual(hitSounds('BD', { ...hit, chance: 0, subStep: '1/2' }), []); assert.equal(hitSounds('BD', { ...hit, subStep: '1/4' }).length, 4); });

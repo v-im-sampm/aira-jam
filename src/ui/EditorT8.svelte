@@ -3,11 +3,13 @@
   import { noteName, setT8Bass, setT8Hit, t8Bass, t8Hit, type T8Bass, type T8Drum, type T8Hit } from '../core/meaning.ts';
   import { Prm } from '../core/prm.ts';
   import { hitSounds } from '../core/t8-play.ts';
-  import { generateBass, generateDrums, inKey, varyDrums, STYLE_NAMES, type Key, type Style } from '../core/t8-generate.ts';
+  import { generateBass, generateDrums, inKey, styleTempo, varyDrums, STYLE_NAMES, type Key, type Style } from '../core/t8-generate.ts';
   import { samePattern } from '../core/summary.ts';
   import { Backup } from '../core/backup.ts';
   import { changeAsFiles } from '../core/transfer.ts';
   import { PATTERNS, slotName, UNITS } from '../core/units.ts';
+  import { useBars } from '../core/t8-book.ts';
+  import PatternBook from './PatternBook.svelte';
   import { player, type Mode } from './player.svelte.ts';
   import { app } from './state.svelte.ts';
 
@@ -27,6 +29,9 @@
   let key = $state<Key>(rememberedKey());
   function rememberedKey(): Key { try { const k = JSON.parse(localStorage.getItem('jam-key') ?? '') as Key; if (KEYS[k.root] && (k.scale === 'minor' || k.scale === 'major')) return { root: k.root, scale: k.scale }; } catch { /* first visit, or storage is blocked */ } return { root: 9, scale: 'minor' }; }
   $effect(() => { const k = JSON.stringify(key); try { localStorage.setItem('jam-key', k); } catch { /* it just won't be remembered */ } });
+  let book = $state(false);
+  /** Patterns in the book can only be heard if Jam plays the notes, so the T-8's own sequencer steps aside. */
+  async function openBook(): Promise<void> { player.stop(); if (player.mode === 'clock') await player.setMode('notes'); book = true; }
   let lastEdit = { what: '', at: 0 };
 
   // Open the slot: unsaved work if there is any, otherwise what's on the unit.
@@ -90,8 +95,8 @@
   function hold(n: number): void { edit(`hold${sel.step}`, (_, p) => { for (let k = 1; sel.step + k <= bassLong; k++) { const s = sel.step + k, b = t8Bass(p, s); if (k <= n) setT8Bass(p, s, { kind: 'hold' }); else if (b.kind === 'hold') setT8Bass(p, s, { kind: 'rest' }); else break; } }); }
   function keys(e: KeyboardEvent): void {
     const el = e.target as HTMLElement, typing = /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && (el as HTMLInputElement).type !== 'range';
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); travel(e.shiftKey ? 'future' : 'past'); }
-    else if (e.key === ' ' && !typing && el.tagName !== 'BUTTON') { e.preventDefault(); start(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing && !book) { e.preventDefault(); travel(e.shiftKey ? 'future' : 'past'); }
+    else if (e.key === ' ' && !book && !typing && el.tagName !== 'BUTTON') { e.preventDefault(); start(); }
     else if (el.dataset.cell && e.key.startsWith('Arrow')) { const [r, c] = el.dataset.cell.split(',').map(Number) as [number, number], to = { ArrowRight: [r, c + 1], ArrowLeft: [r, c - 1], ArrowDown: [r + 1, c], ArrowUp: [r - 1, c] }[e.key]; const next = to && document.querySelector<HTMLElement>(`[data-cell="${to[0]},${to[1]}"]`); if (next) { e.preventDefault(); next.focus(); } }
   }
   const start = (): void => { void player.play(() => ({ drums: drums!, bass: bass! }), app.slot); };
@@ -154,9 +159,10 @@
         </section>
         <section class="make"><h2>Make me a pattern</h2>
           <label><span>How busy <b class="val">{busy}%</b></span><input type="range" min="0" max="100" step="10" bind:value={busy}></label>
-          <div class="styles" role="group" aria-label="Drum style">{#each STYLE_NAMES as s}<button aria-pressed={style === s} onclick={() => { style = s; }}>{s}</button>{/each}</div>
+          <div class="styles" role="group" aria-label="Drum style">{#each STYLE_NAMES as s}<button aria-pressed={style === s} onclick={() => { style = s; player.setBpm(styleTempo(s)); }}>{s} <small class="num">{styleTempo(s)}<span class="sr"> BPM</span></small></button>{/each}</div>
           <button class="btn gen" onclick={() => edit(`gen${performance.now()}`, (d) => generateDrums(d, style, busy / 100))}>New drums</button>
           <button class="btn" onclick={() => edit(`vary${performance.now()}`, (d) => varyDrums(d))}>Change the drums a little</button>
+          <button class="btn" onclick={openBook}>Open the pattern book</button>
           <button class="btn gen" onclick={() => { edit(`gen${performance.now()}`, (_, b) => generateBass(b, key, busy / 100)); fit(); }}>New bass line</button>
           <label><span>Swing <b class="val">{Math.round(drums.int('SHUFFLE') / 2)}%</b></span><input type="range" min="0" max="200" step="20" value={drums.int('SHUFFLE')} oninput={(e) => edit('SHUFFLE', (d) => d.set('SHUFFLE', e.currentTarget.valueAsNumber))}></label>
         </section>
@@ -166,6 +172,8 @@
     </div>
   </main>
 {/if}
+
+{#if book && drums && bass}<PatternBook {drums} {bass} slot={app.slot} onuse={(bars) => { edit(`book${performance.now()}`, (d) => useBars(d, bars)); page = 0; sel = { row: 'BD', step: 0 }; }} onclose={() => { book = false; }} />{/if}
 
 <style>
   main { display: flex; flex-direction: column; gap: 14px; }
@@ -200,6 +208,7 @@
   .opts, .styles { display: flex; flex-wrap: wrap; gap: 6px; } .opts button { flex: 1; min-height: 44px; padding: 0 8px; border: 1.5px solid var(--ink); border-radius: 12px; background: transparent; font-weight: 600; } .opts button[aria-pressed='true'] { background: var(--ink); color: #fff; }
   .styles { display: grid; grid-template-columns: 1fr 1fr; } .styles button { min-height: 44px; border: 0; border-radius: 12px; background: #3d3945; font-weight: 600; } .styles button:hover { background: #4b4654; } .styles button[aria-pressed='true'] { background: var(--light); color: var(--ink); }
   .notyet { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border-radius: 14px; background: #e4dfea; }
+  .styles small { font-size: 14px; font-weight: 500; }
   .btn.gen { border-color: #ff7d5c; background: #ff7d5c; color: var(--ink); font-weight: 700; } .btn.gen:hover:not(:disabled) { background: #ff9276; }
   @media (max-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr); } aside .pick { order: -1; } }
   @media (max-width: 640px) { .grid { padding: 16px; } .cells { grid-template-columns: 76px repeat(16, 44px); min-width: 0; width: max-content; } em { display: none; } .name { position: sticky; left: -5px; z-index: 2; padding-left: 5px; background: #ff7d5c; font-size: 15px; } }

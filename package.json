@@ -1,0 +1,35 @@
+{
+  "name": "aira-jam",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Back up, compare and restore patterns on the Roland T-8, J-6, S-1 and P-6",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "types": "tsc --noEmit && svelte-check --threshold warning",
+    "test": "node --test test/*.test.ts",
+    "test:e2e": "vite build && playwright test",
+    "check": "npm run types && npm test && npm run test:e2e"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@playwright/test": "^1.66.0",
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@types/node": "22.18.0",
+    "axe-core": "^4.14.1",
+    "fake-indexeddb": "^6.2.9",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "typescript": "5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>P-6 editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#17151C}
+a{color:#F6F3F8}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,.trim:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.trim{width:100%;height:36px;margin:0;accent-color:#17151C}
+.knob input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.knob:focus-within{outline:3px solid #17151C;outline-offset:2px;border-radius:12px}
+</style>
+</helmet>
+<div style="min-height: 1390px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: #17151C; color: #F6F3F8; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.35">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<a href="Main.dc.html" aria-label="Back to Jam" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; background: #2A2730; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#F6F3F8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8L8 14"></path></svg>Jam</a>
+<div><h1 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 700">P-6 · 1-2 Vocal chop</h1><div style="color: #B9B4C2">{{ used }} of 48 pads filled · 120 BPM</div></div>
+<div style="flex: 1 1 0; min-width: 0"></div>
+<div role="group" aria-label="Play through" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 26px; background: #2A2730">
+<sc-for list="{{ modes }}" as="m" hint-placeholder-count="3"><button type="button" aria-pressed="{{ m.on }}" onClick="{{ m.pick }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: {{ m.bg }}; color: {{ m.fg }}; font-weight: 600">{{ m.label }}</button></sc-for>
+</div>
+<button type="button" onClick="{{ toggle }}" style="width: 116px; min-height: 52px; border: 0; border-radius: 26px; background: #F6F3F8; color: #17151C; font-size: 17px; font-weight: 700">{{ playLabel }}</button>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 20px; background: #F7A8DA; color: #17151C">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px"><div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 52px; line-height: 0.9; font-weight: 700; letter-spacing: -0.04em">{{ padId }}</span><div><h2 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 700">{{ padName }}</h2><span style="font-weight: 500">{{ padNote }}</span></div></div>
+<div style="display: flex; gap: 6px"><button type="button" style="min-height: 44px; padding: 0 16px; border: 2px solid #17151C; border-radius: 22px; background: transparent; color: #17151C; font-weight: 600">Replace sample</button><button type="button" aria-pressed="{{ rev }}" onClick="{{ reverse }}" style="min-height: 44px; padding: 0 16px; border: 2px solid #17151C; border-radius: 22px; background: {{ revBg }}; color: {{ revFg }}; font-weight: 600">Reverse</button></div></div>
+
+<div>
+<svg role="img" aria-label="Waveform of the sample" viewBox="0 0 800 200" preserveAspectRatio="none" style="display: block; width: 100%; height: 320px; border-radius: 14px; background: #17151C">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="40"><rect x="{{ b.x }}" y="{{ b.y }}" width="3.4" height="{{ b.h }}" rx="1.6" fill="{{ b.fill }}"></rect></sc-for>
+<sc-for list="{{ cuts }}" as="c" hint-placeholder-count="0"><rect x="{{ c.x }}" y="0" width="2" height="200" fill="#FFFFFF"></rect></sc-for>
+</svg>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; margin-top: 8px">
+<div><label for="from" style="display: flex; justify-content: space-between; font-weight: 600"><span>Start</span><span>{{ fromS }} s</span></label><input id="from" class="trim" type="range" min="0" max="100" value="{{ from }}" onChange="{{ setFrom }}"></div>
+<div><label for="to" style="display: flex; justify-content: space-between; font-weight: 600"><span>End</span><span>{{ toS }} s</span></label><input id="to" class="trim" type="range" min="0" max="100" value="{{ to }}" onChange="{{ setTo }}"></div>
+</div>
+</div>
+
+<div style="padding: 14px 16px; border-radius: 14px; background: {{ fitBg }}">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; font-weight: 700"><span style="font-size: 18px">{{ fitHead }}</span><span>{{ fitNum }}</span></div>
+<div aria-hidden="true" style="margin-top: 8px; height: 12px; border-radius: 6px; background: rgba(23,21,28,0.18); overflow: hidden"><div style="height: 12px; width: {{ fitW }}; background: #17151C"></div></div>
+<div style="margin-top: 6px; font-weight: 500">{{ fitTip }}</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(172px, 1fr)); gap: 12px 14px">
+<sc-for list="{{ picks }}" as="g" hint-placeholder-count="3">
+<div role="group" aria-label="{{ g.name }}"><div style="margin-bottom: 6px; font-weight: 600">{{ g.name }}</div><div style="display: flex; gap: 3px; padding: 3px; border: 2px solid #17151C; border-radius: 14px"><sc-for list="{{ g.opts }}" as="o" hint-placeholder-count="4"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="flex: 1 1 auto; min-height: 40px; padding: 0 6px; border: 0; border-radius: 10px; background: {{ o.bg }}; color: {{ o.fg }}; font-weight: 600; white-space: nowrap">{{ o.label }}</button></sc-for></div></div>
+</sc-for>
+</div>
+</main>
+
+<aside style="flex: 1 1 330px; display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border-radius: 20px; background: #2A2730">
+<div><h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 700">All 48 pads</h2><span style="color: #D9D5E0">Eight banks of six. The bar shows how much of the time limit a sample uses.</span></div>
+<sc-for list="{{ banks }}" as="b" hint-placeholder-count="8">
+<div role="group" aria-label="{{ b.name }}" style="display: grid; grid-template-columns: 22px repeat(6, minmax(0, 1fr)); align-items: center; gap: 5px"><span style="font-size: 17px; font-weight: 700">{{ b.letter }}</span><sc-for list="{{ b.pads }}" as="p" hint-placeholder-count="6"><button type="button" aria-label="{{ p.aria }}" aria-pressed="{{ p.on }}" onClick="{{ p.pick }}" style="position: relative; height: 54px; padding: 0; overflow: hidden; border: 2px {{ p.edge }} {{ p.line }}; border-radius: 11px; background: {{ p.bg }}; color: {{ p.fg }}; font-size: 16px; font-weight: 700">{{ p.n }}<span aria-hidden="true" style="position: absolute; left: 0; bottom: 0; height: 6px; width: {{ p.w }}; background: {{ p.bar }}"></span></button></sc-for></div>
+</sc-for>
+<div style="flex: 1 1 auto"></div>
+<a href="Transfer.dc.html" style="display: grid; place-items: center; min-height: 52px; border-radius: 26px; border: 2px solid #F6F3F8; font-size: 16px; font-weight: 700; text-decoration: none">Write to the P-6</a>
+</aside>
+</div>
+
+<section aria-label="Pattern" style="display: flex; flex-direction: column; gap: 5px; padding: 18px 20px; border-radius: 20px; background: #F7A8DA; color: #17151C">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 6px"><h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 700">Pattern: bank {{ letter }}</h2><span style="font-weight: 500">Taller fill means louder. Choose another pad above to see its bank.</span></div>
+<div style="overflow-x: auto"><div style="min-width: 720px; padding: 4px; display: flex; flex-direction: column; gap: 5px">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 130px repeat(16, minmax(0, 1fr)); gap: 5px; align-items: center"><span style="font-weight: {{ r.weight }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.name }}</span><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="16"><button type="button" aria-label="{{ c.aria }}" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="position: relative; height: 44px; padding: 0; overflow: hidden; border: 0; border-radius: 9px; background: {{ c.bg }}"><span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: {{ c.h }}; background: #17151C"></span></button></sc-for></div>
+</sc-for>
+</div></div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<sc-for list="{{ panels }}" as="q" hint-placeholder-count="2">
+<section aria-label="{{ q.name }}" style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border-radius: 20px; background: #FFDDF1; color: #17151C">
+<div><h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 700">{{ q.name }}</h2><span style="font-weight: 500">{{ q.note }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 6px">
+<sc-for list="{{ q.knobs }}" as="k" hint-placeholder-count="6">
+<div class="knob" style="position: relative; display: flex; flex-direction: column; align-items: center"><svg aria-hidden="true" width="60" height="56" viewBox="0 0 60 56"><path d="{{ k.track }}" fill="none" stroke="rgba(23,21,28,0.2)" stroke-width="5" stroke-linecap="round"></path><path d="{{ k.arc }}" fill="none" stroke="#17151C" stroke-width="5" stroke-linecap="round"></path><circle cx="30" cy="30" r="18" fill="#17151C"></circle><line x1="{{ k.x1 }}" y1="{{ k.y1 }}" x2="{{ k.x2 }}" y2="{{ k.y2 }}" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"></line></svg><span style="font-size: 13px; line-height: 1.2; font-weight: 600; white-space: nowrap">{{ k.name }}</span><span style="font-size: 13px; line-height: 1.2">{{ k.v }}</span><input type="range" aria-label="{{ k.aria }}" min="0" max="{{ k.max }}" value="{{ k.v }}" onChange="{{ k.set }}"></div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+<div style="color: #B9B4C2; font-size: 13px">Sample names and waveforms are made up.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1390}}'>
+const INK = '#17151C', PINK = '#F7A8DA', L = 'ABCDEFGH';
+const RATE = [['44.1k', 5.9, 'Full quality'], ['22k', 11.8, 'A little darker'], ['14.7k', 17.8, 'Noticeably lo-fi'], ['11k', 23.7, 'Crunchy and dull']];
+const NAMES = { 0: ['Kick, dusty', 0.6], 1: ['Snare, room', 0.8], 2: ['Vocal chop', 2.4], 3: ['Vocal, ooh', 1.6], 4: ['Rain loop', 5.2], 5: ['Tape stop', 1.1], 6: ['Piano, felt', 3.1], 7: ['Guitar, soft', 4.4], 8: ['Bell', 1.9], 9: ['Crackle', 5.8], 12: ['Choir pad', 7.2], 13: ['Door slam', 0.9], 14: ['Street', 5.0], 18: ['Laugh', 1.2], 24: ['Break, 90', 2.7], 25: ['Break, 120', 2.0] };
+const SEQ = { 0: '9000000090000000', 1: '0000800000008000', 2: '0070000700500000', 3: '0000000000000060', 4: '5000000000000000', 5: '0000000000000030' };
+const PADK = [['Level', 100, 127], ['Cutoff', 255, 255], ['Resonance', 0, 255], ['Tune', 64, 127], ['Pan', 64, 127], ['Delay', 20, 127], ['Reverb', 40, 127]];
+const GRK = [['Level', 100, 127], ['Cutoff', 90, 127], ['Resonance', 30, 127], ['Lo-fi', 20, 127], ['Pan', 64, 127], ['Delay', 50, 127], ['Reverb', 70, 127]];
+const polar = (t) => { const a = (135 + 270 * t) * Math.PI / 180; return [Math.cos(a), Math.sin(a)]; };
+const arc = (t) => { if (t < 0.004) return 'M0 0'; const [x, y] = polar(0), [p, q] = polar(t); return `M${30 + 26 * x} ${30 + 26 * y}A26 26 0 ${t > 2 / 3 ? 1 : 0} 1 ${30 + 26 * p} ${30 + 26 * q}`; };
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pad: 2, mode: 2, playing: false, step: 0, set: {}, seq: {}, knobs: { p: PADK.map((k) => k[1]), g: GRK.map((k) => k[1]) } }; }
+  componentDidMount() { this.t = setInterval(() => { if (this.state.playing) this.setState((s) => ({ step: (s.step + 1) % 16 })); }, 125); }
+  componentWillUnmount() { clearInterval(this.t); }
+  opt(n) { return { from: 4, to: n === 2 ? 88 : 100, rate: 0, st: 0, chop: n === 2 ? 1 : 0, loop: 0, rev: false, ...this.state.set[n] }; }
+  put(o) { const n = this.state.pad; this.setState({ set: { ...this.state.set, [n]: { ...this.opt(n), ...o } } }); }
+  use(n) { const s = NAMES[n]; if (!s) return 0; const o = this.opt(n); return s[1] * (o.to - o.from) / 100 / (RATE[o.rate][1] / (o.st ? 2 : 1)); }
+  row(n) { return this.state.seq[n] || [...(SEQ[n] || '0000000000000000')].map(Number); }
+  renderVals() {
+    const s = this.state, n = s.pad, o = this.opt(n), smp = NAMES[n], bank = Math.floor(n / 6), len = smp ? smp[1] : 0, u = this.use(n), over = u > 1, lim = RATE[o.rate][1] / (o.st ? 2 : 1);
+    const id = (k) => L[Math.floor(k / 6)] + (k % 6 + 1);
+    const amp = (i) => { const p = (o.rev ? 127 - i : i) / 127, r = Math.abs(Math.sin(i * 12.9 + n * 7.7) * Math.sin(i * 3.1 + n)), env = n === 2 ? Math.max(0.08, Math.abs(Math.sin(p * Math.PI * 3.6)) ** 0.7 * (1 - p * 0.35)) : len > 4 ? 0.55 + 0.25 * Math.sin(p * 9 + n) : Math.exp(-p * 3.4); return smp ? Math.max(4, env * (0.45 + 0.55 * r) * 184) : 3; };
+    const chops = [0, 4, 8, 16][o.chop], x0 = o.from * 8, x1 = o.to * 8;
+    const pk = (name, key, opts) => ({ name, opts: opts.map((label, i) => ({ label, on: o[key] === i, bg: o[key] === i ? INK : 'transparent', fg: o[key] === i ? '#FFFFFF' : INK, pick: () => this.put({ [key]: i }) })) });
+    const kn = (list, key) => list.map(([name, , max], i) => { const v = s.knobs[key][i], [x, y] = polar(v / max); return { name, aria: (key === 'p' ? 'Pad ' : 'Grain ') + name, v, max, track: arc(1), arc: arc(v / max), x1: 30 + 7 * x, y1: 30 + 7 * y, x2: 30 + 14 * x, y2: 30 + 14 * y, set: (e) => { const a = s.knobs[key].slice(); a[i] = Number(e.target.value); this.setState({ knobs: { ...s.knobs, [key]: a } }); } }; });
+    return {
+      used: Object.keys(NAMES).length, modes: ['P-6 sounds', 'P-6 sequencer', 'App sounds'].map((label, i) => ({ label, on: s.mode === i, bg: s.mode === i ? PINK : 'transparent', fg: s.mode === i ? INK : '#F6F3F8', pick: () => this.setState({ mode: i }) })),
+      playLabel: s.playing ? 'Stop' : 'Play', toggle: () => this.setState({ playing: !s.playing, step: 0 }),
+      padId: id(n), padName: smp ? smp[0] : 'Empty pad', padNote: smp ? (s.mode === 2 ? 'You hear this edit in the app straight away.' : 'The P-6 plays the old version until you write this one.') : 'Drop a WAV or MP3 here.',
+      rev: o.rev, revBg: o.rev ? INK : 'transparent', revFg: o.rev ? '#FFFFFF' : INK, reverse: () => this.put({ rev: !o.rev }),
+      bars: Array.from({ length: 128 }, (_, i) => { const h = amp(i), x = 4 + i * 6.2, inn = x >= x0 - 3 && x <= x1; return { x, h, y: 100 - h / 2, fill: inn ? PINK : '#57525F' }; }),
+      cuts: smp && chops ? Array.from({ length: chops - 1 }, (_, i) => ({ x: x0 + (x1 - x0) * (i + 1) / chops })) : [],
+      from: o.from, to: o.to, fromS: (len * o.from / 100).toFixed(2), toS: (len * o.to / 100).toFixed(2),
+      setFrom: (e) => this.put({ from: Math.min(Number(e.target.value), o.to - 4) }), setTo: (e) => this.put({ to: Math.max(Number(e.target.value), o.from + 4) }),
+      fitBg: over ? '#FFFFFF' : 'rgba(255,255,255,0.4)', fitHead: !smp ? 'Nothing on this pad yet' : over ? 'Too long for the P-6' : 'Fits on the P-6', fitNum: (u * lim).toFixed(1) + ' of ' + lim.toFixed(1) + ' seconds', fitW: Math.min(100, u * 100) + '%',
+      fitTip: over ? 'Trim it, choose a lower rate, or switch to mono.' : RATE[o.rate][2] + ' at this rate. A lower rate allows longer samples.',
+      picks: [pk('Sample rate', 'rate', RATE.map((r) => r[0])), pk('Channels', 'st', ['Mono', 'Stereo']), pk('Chop into', 'chop', ['Off', '4', '8', '16']), pk('When it ends', 'loop', ['Stop', 'Loop'])],
+      banks: [...L].map((letter, b) => ({ letter, name: 'Bank ' + letter, pads: Array.from({ length: 6 }, (_, i) => { const k = b * 6 + i, on = k === n, has = !!NAMES[k], q = this.use(k); return { n: i + 1, on, aria: id(k) + ', ' + (has ? NAMES[k][0] : 'empty'), edge: has || on ? 'solid' : 'dashed', line: on ? '#FFFFFF' : has ? PINK : '#6E6877', bg: on ? '#FFFFFF' : has ? PINK : 'transparent', fg: on || has ? INK : '#D9D5E0', w: Math.min(100, q * 100) + '%', bar: q > 1 ? '#D4002A' : INK, pick: () => this.setState({ pad: k }) }; }) })),
+      letter: L[bank], rows: Array.from({ length: 6 }, (_, i) => { const k = bank * 6 + i, r = this.row(k), nm = NAMES[k] ? NAMES[k][0] : 'empty'; return { name: id(k) + '  ' + nm, weight: k === n ? 700 : 500, cells: r.map((v, j) => ({ on: v > 0, aria: id(k) + ' step ' + (j + 1) + (v ? ', on' : ', off'), h: v * 10 + '%', bg: s.playing && j === s.step ? '#FFFFFF' : v ? 'rgba(23,21,28,0.28)' : j % 4 ? 'rgba(23,21,28,0.1)' : 'rgba(23,21,28,0.19)', pick: () => { const a = r.slice(); a[j] = v ? 0 : 8; this.setState({ seq: { ...s.seq, [k]: a }, pad: k }); } })) }; }),
+      panels: [{ name: 'Pad ' + id(n) + ' settings', note: 'Not live. The P-6 gets these when you write the pad.', knobs: kn(PADK, 'p') }, { name: 'Grain synth', note: 'Live. The P-6 changes as you turn these.', knobs: kn(GRK, 'g') }]
+    };
+  }
+}
+</script>
+</body>
+</html>

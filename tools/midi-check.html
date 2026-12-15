@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jam: MIDI check</title>
+<style>
+:root{--bg:#17151c;--card:#211e28;--line:#3a3545;--ink:#f6f3f8;--dim:#b8b0c4;--accent:#f6f3f8;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:19px;margin:40px 0 4px}
+p{margin:0 0 12px;max-width:68ch;color:var(--dim)}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:#2b2734;cursor:pointer}
+button:hover:not(:disabled):not([aria-pressed=true]){background:#373243}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button.main:hover:not(:disabled){background:#fff}
+button[aria-pressed=true]{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:var(--bg);font-weight:600}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.unit{background:var(--card);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.unit h3{margin:0;font-size:22px;color:var(--c)}
+.unit label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--dim)}
+select,input{min-height:44px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ask{font-size:15px;margin:0;color:var(--ink)}
+.in{font-size:14px;color:var(--dim);min-height:21px;margin:0}
+.msg{margin-top:12px;color:var(--ink)}
+.bar{background:var(--card);border-radius:14px;padding:16px;margin-top:14px}
+.bar label{display:flex;gap:8px;align-items:center;color:var(--dim)}
+.bar input{width:84px}
+.q{margin-top:16px}
+output,.num{font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:330px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,Consolas,monospace;margin-top:8px}
+</style>
+<main>
+<h1>MIDI check</h1>
+<p>This finds out what your browser can do with the T-8, J-6, S-1 and P-6 together. It sends only notes, clock, start and stop, and pattern changes. It doesn&rsquo;t change or save anything on the units.</p>
+<p>Before you start: turn each unit on normally, not in drive mode, and connect them all by USB. On each one, set sync to Auto or USB and turn on receiving program changes. Start with the volume low.</p>
+<div class="row"><button class="main" id="connect">Connect</button><button id="silence" disabled>Stop everything</button></div>
+<p class="msg" id="msg" role="status"></p>
+
+<section id="tests" hidden>
+<h2>1. One at a time</h2>
+<p>Play a note on each unit, then switch its pattern. Mark what you heard and saw.</p>
+<div class="units" id="units"></div>
+
+<h2>2. All together</h2>
+<p>Put a pattern you know on each unit, then press Start.</p>
+<div class="bar">
+  <div class="row"><button class="main" id="play">Start all</button><label>Tempo <input id="bpm" type="number" min="60" max="200" value="120"></label><button id="nextAll">Next pattern on all</button></div>
+  <p class="msg num" id="timing">Not running.</p>
+  <div id="qs"></div>
+</div>
+
+<h2>3. Send me the results</h2>
+<p>Copy this into our chat.</p>
+<div class="row"><button class="main" id="copy">Copy results</button><span id="copied" role="status"></span></div>
+<textarea id="out" readonly aria-label="Results"></textarea>
+</section>
+</main>
+<script>
+'use strict';
+const UNITS = [
+  { id:'t8', name:'T-8', c:'#FF7D5C', port:/\bT-?8\b/i, ch:10, note:36, hint:'a kick drum' },
+  { id:'j6', name:'J-6', c:'#7CC7FF', port:/\bJ-?6\b/i, ch:1, note:60, hint:'a note' },
+  { id:'s1', name:'S-1', c:'#FFD84D', port:/\bS-?1\b/i, ch:3, note:60, hint:'a note' },
+  { id:'p6', name:'P-6', c:'#F7A8DA', port:/\bP-?6\b/i, ch:11, note:48, hint:'pad A1' },
+].map(u => ({ ...u, outId:'', pattern:0, answers:{}, clocks:[], heard:'' }));
+const QUESTIONS = [
+  ['started', 'Did they all start together?', ['Yes', 'Some didn’t', 'No']],
+  ['tight', 'After a minute, are they still in time?', ['Yes', 'Slightly off', 'No']],
+  ['change', 'After “Next pattern on all”, when did they change?', ['Right away', 'At the next bar', 'At the end of the pattern', 'At different times']],
+  ['hum', 'Is there a hum or buzz?', ['No', 'Yes']],
+];
+const $ = id => document.getElementById(id), together = {};
+let midi = null, run = null, worst = null;
+const say = t => { $('msg').textContent = t; };
+const outOf = u => midi && u.outId ? midi.outputs.get(u.outId) : undefined;
+const linked = () => UNITS.filter(u => outOf(u)?.state === 'connected');
+/** Sends and reports a failure instead of stopping the others. */
+function send(u, bytes, at) {
+  try { const o = outOf(u); if (!o) return false; at === undefined ? o.send(bytes) : o.send(bytes, at); return true; }
+  catch (e) { say(`${u.name} didn’t accept the message: ${e.message}`); return false; }
+}
+
+$('connect').onclick = async () => {
+  if (!navigator.requestMIDIAccess) return say('This browser can’t use MIDI. Open this page in Chrome or Edge on a computer, or in Chrome on Android.');
+  try { midi = await navigator.requestMIDIAccess({ sysex:false }); }
+  catch { return say('The browser didn’t allow MIDI. Allow it in this page’s site settings, then press Connect again.'); }
+  midi.onstatechange = refresh;
+  $('tests').hidden = false; $('silence').disabled = false; $('connect').textContent = 'Look again'; refresh();
+};
+
+let portKey = '';
+function refresh() {
+  const outs = [...midi.outputs.values()].filter(o => o.state === 'connected');
+  const key = outs.map(o => o.id).join('|');
+  for (const u of UNITS) if (!outs.some(o => o.id === u.outId)) u.outId = outs.find(o => u.port.test(o.name || ''))?.id ?? '';
+  for (const i of midi.inputs.values()) { const u = UNITS.find(x => x.port.test(i.name || '')); if (u) i.onmidimessage = e => incoming(u, e); }
+  if (key !== portKey || !$('units').children.length) { portKey = key; draw(outs); }
+  const found = linked().map(u => u.name), gone = UNITS.filter(u => !linked().includes(u)).map(u => u.name);
+  say(!outs.length ? 'No MIDI devices found. Check the USB cables and that the units are switched on.'
+    : gone.length ? `Found ${found.join(', ') || 'none of the four by name'}. Not found: ${gone.join(', ')}. If one is listed under another name, choose it below.` : 'All four are connected.');
+  report();
+}
+
+function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
+function choices(options, store, key, color) {
+  const row = el('div', { className:'row' });
+  for (const o of options) { const b = el('button', { textContent:o, type:'button' }); if (color) b.style.setProperty('--c', color); b.setAttribute('aria-pressed', String(store[key] === o));
+    b.onclick = () => { store[key] = o; for (const x of row.children) x.setAttribute('aria-pressed', String(x === b)); report(); }; row.append(b); }
+  return row;
+}
+function draw(outs) {
+  $('units').replaceChildren(...UNITS.map(u => {
+    const card = el('div', { className:'unit' }); card.style.setProperty('--c', u.c);
+    const port = el('select'); port.append(el('option', { value:'', textContent:'Not connected' }), ...outs.map(o => el('option', { value:o.id, textContent:o.name || 'Unnamed device' }))); port.value = u.outId;
+    const ch = el('select'); for (let n = 1; n <= 16; n++) ch.append(el('option', { value:String(n), textContent:String(n) })); ch.value = String(u.ch);
+    const note = el('button', { textContent:`Play ${u.hint}` }), next = el('button', { textContent:'Next pattern' }), where = el('p', { className:'in', textContent:u.sent ? `Asked for ${slot(u)}.` : '' });
+    const sync = () => { note.disabled = next.disabled = !u.outId; }; sync();
+    port.onchange = () => { u.outId = port.value; sync(); refresh(); };
+    ch.onchange = () => { u.ch = Number(ch.value); report(); };
+    note.onclick = () => { const t = performance.now(); send(u, [0x90 | (u.ch - 1), u.note, 96], t); send(u, [0x80 | (u.ch - 1), u.note, 0], t + 500); };
+    next.onclick = () => change(u);
+    u.where = where; u.inEl = el('p', { className:'in' });
+    card.append(el('h3', { textContent:u.name }), el('label', {}, 'MIDI port', port), el('label', {}, 'Channel', ch), note,
+      el('p', { className:'ask', textContent:'Did you hear it?' }), choices(['Yes', 'No'], u.answers, 'note', u.c), next, where,
+      el('p', { className:'ask', textContent:'Did it switch to that pattern?' }), choices(['Yes', 'No'], u.answers, 'pattern', u.c), u.inEl);
+    return card;
+  }));
+  $('qs').replaceChildren(...QUESTIONS.map(([k, q, o]) => el('div', { className:'q' }, el('p', { className:'ask', textContent:q }), choices(o, together, k))));
+}
+const slot = u => u.id === 'j6' ? `pattern ${Math.floor(u.pattern / 8) + 1}-${u.pattern % 8 + 1}` : `pattern ${Math.floor(u.pattern / 16) + 1}-${u.pattern % 16 + 1}`;
+function change(u, at) {
+  const to = u.sent ? (u.pattern + 1) % 4 : 0;
+  if (!send(u, [0xCF, to], at)) return;
+  u.pattern = to; u.sent = true; if (u.where) u.where.textContent = `Asked for ${slot(u)}.`; report();
+}
+
+function incoming(u, e) {
+  const [s] = e.data; if (s === 0xFE) return;
+  if (s === 0xF8) { u.clocks.push(e.timeStamp); if (u.clocks.length > 97) u.clocks.shift(); }
+  else u.heard = s >= 0xF0 ? ({ 0xFA:'start', 0xFB:'continue', 0xFC:'stop' })[s] || 'system message' : `${({ 8:'note off', 9:'note', 11:'knob', 12:'pattern change' })[s >> 4] || 'message'} on channel ${(s & 15) + 1}`;
+}
+function clockIn(u) {
+  if (u.clocks.length < 49 || performance.now() - u.clocks.at(-1) > 500) return '';
+  const g = u.clocks.slice(1).map((t, i) => t - u.clocks[i]), m = g.reduce((a, b) => a + b) / g.length;
+  return `${(2500 / m).toFixed(1)} BPM, uneven by ${Math.sqrt(g.reduce((a, b) => a + (b - m) ** 2, 0) / g.length).toFixed(2)} ms`;
+}
+
+// Clock. A worker wakes the page every 20 ms, because timers on a page slow down when its tab is hidden. Each tick is queued with the exact time it is due, AHEAD ms early.
+const AHEAD = 120;
+function tempo() { const n = Number($('bpm').value); return Number.isFinite(n) ? Math.min(200, Math.max(60, n)) : 120; }
+function pump() {
+  const r = run; if (!r) return; const now = performance.now();
+  r.gap = Math.max(r.gap, now - r.last); r.last = now;
+  while (r.next < now + AHEAD) {
+    const spare = r.next - now;
+    // After a long stall, carry on from now instead of firing every missed tick at once.
+    if (spare < -250) { r.skipped++; r.next = now + 10; continue; }
+    if (spare < 0) r.late++; r.spare = Math.min(r.spare, spare);
+    for (const u of r.units) send(u, [0xF8], r.next);
+    r.ticks++; r.next += 2500 / tempo();
+  }
+}
+$('play').onclick = () => {
+  if (run) return stop();
+  const units = linked(); if (!units.length) return say('Connect at least one unit first.');
+  const now = performance.now(), url = URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),20)'], { type:'text/javascript' }));
+  run = { units, next:now + 60, ticks:0, late:0, skipped:0, spare:Infinity, gap:0, last:now, began:now, worker:new Worker(url), url };
+  for (const u of units) send(u, [0xFA], now + 55);
+  run.worker.onmessage = pump; pump(); $('play').textContent = 'Stop all'; show();
+};
+function stop() {
+  const r = run; if (!r) return; run = null; r.worker.terminate(); URL.revokeObjectURL(r.url);
+  for (const u of r.units) send(u, [0xFC], Math.max(r.next, performance.now())); // after the ticks already queued
+  worst = summary(r); $('play').textContent = 'Start all'; show(); report();
+}
+const summary = r => ({ units:r.units.map(u => u.name).join(', '), seconds:Math.round((performance.now() - r.began) / 1000), ticks:r.ticks, late:r.late, skipped:r.skipped, spare:r.ticks ? Math.round(r.spare) : 0, gap:Math.round(r.gap), bpm:tempo() });
+const words = s => `${s.seconds} s at ${s.bpm} BPM. ${s.ticks} clock ticks, ${s.late} late, ${s.skipped} stall${s.skipped === 1 ? '' : 's'}. Closest call: ${s.spare} ms to spare. Longest pause in the browser: ${s.gap} ms.`;
+function show() {
+  $('timing').textContent = run ? words(summary(run)) : worst ? 'Stopped after ' + words(worst) : 'Not running.';
+  for (const u of UNITS) if (u.inEl) { const c = clockIn(u); u.inEl.textContent = c ? `Sends its own clock: ${c}` : u.heard ? `Last received: ${u.heard}` : ''; }
+}
+setInterval(() => { if (midi) show(); }, 500);
+$('nextAll').onclick = () => { const t = performance.now() + 20, us = linked(); if (!us.length) return say('Connect at least one unit first.'); for (const u of us) change(u, t); };
+$('silence').onclick = () => { stop(); for (const u of linked()) { send(u, [0xFC]); for (const ch of new Set([u.ch, u.id === 't8' ? 2 : u.ch])) { send(u, [0xB0 | (ch - 1), 123, 0]); send(u, [0xB0 | (ch - 1), 120, 0]); } } };
+addEventListener('pagehide', stop);
+$('bpm').onchange = () => { $('bpm').value = tempo(); };
+
+function report() {
+  const b = (navigator.userAgentData?.brands ?? []).filter(x => !/not.*brand/i.test(x.brand)).map(x => `${x.brand} ${x.version}`).join(', ') || navigator.userAgent;
+  $('out').value = ['Jam MIDI check', `Browser: ${b} on ${navigator.userAgentData?.platform || navigator.platform}`, `Ports: ${midi ? [...midi.outputs.values()].map(o => o.name).join(' | ') || 'none' : 'none'}`,
+    ...UNITS.map(u => `${u.name}: ${outOf(u) ? `"${outOf(u).name}", channel ${u.ch}` : 'not connected'}; note heard: ${u.answers.note || '-'}; pattern switched: ${u.answers.pattern || '-'}${clockIn(u) ? '; own clock: ' + clockIn(u) : ''}`),
+    ...QUESTIONS.map(([k, q]) => `${q} ${together[k] || '-'}`), `Timing: ${worst ? `${worst.units}. ${words(worst)}` : 'not run'}`].join('\n');
+}
+$('copy').onclick = async () => { report(); try { await navigator.clipboard.writeText($('out').value); $('copied').textContent = 'Copied.'; } catch { $('out').select(); $('copied').textContent = 'Press Ctrl+C or Cmd+C to copy the selected text.'; } };
+</script>
+</html>

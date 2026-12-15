@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jam</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#17151C}
+a{color:#F6F3F8}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 1000px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 16px; background: #17151C; color: #F6F3F8; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.35">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #F6F3F8; color: #17151C; font-weight: 600; text-decoration: none">Jam</a>
+<a href="EditorT8.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 500; text-decoration: none">Editor</a>
+<a href="EditorP6.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 500; text-decoration: none">Samples</a>
+<a href="#library" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 500; text-decoration: none">Library</a>
+<a href="Transfer.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 500; text-decoration: none">Transfer</a>
+</nav>
+<div style="flex: 1 1 0; min-width: 0"></div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" style="min-height: 44px; padding: 0 16px; border: 1.5px solid #57525F; border-radius: 22px; background: transparent; color: #F6F3F8; font-weight: 500">Key: A minor</button>
+<button type="button" style="min-height: 44px; padding: 0 16px; border: 1.5px solid #57525F; border-radius: 22px; background: transparent; color: #F6F3F8; font-weight: 500">120 BPM</button>
+<button type="button" onClick="{{ toggle }}" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 116px; min-height: 52px; border: 0; border-radius: 26px; background: #F6F3F8; color: #17151C; font-size: 17px; font-weight: 700">
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><rect width="14" height="14" rx="2" fill="#17151C"></rect></svg><span>Stop</span></sc-if>
+<sc-if value="{{ stopped }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16"><path d="M0 0L14 8L0 16z" fill="#17151C"></path></svg><span>Play</span></sc-if>
+</button>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px"><h1 style="margin: 0; font-size: 28px; line-height: 1.1; font-weight: 700">All four, playing together</h1><span style="font-size: 16px; color: #D9D5E0">Each column is one unit. Pick which of its stored patterns it plays, and they all stay in time.</span></div>
+
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ beats }}" as="b" hint-placeholder-count="16"><div style="height: 6px; border-radius: 3px; background: {{ b.bg }}"></div></sc-for>
+</div>
+
+<main style="flex: 1 1 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px">
+<sc-for list="{{ units }}" as="u" hint-placeholder-count="4">
+<section aria-label="{{ u.name }}" style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 20px; background: {{ u.color }}; color: #17151C">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+<div><h2 style="margin: 0; font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -0.02em">{{ u.name }}</h2><div style="margin-top: 4px; font-weight: 500">{{ u.role }}</div></div>
+<button type="button" aria-pressed="{{ u.muted }}" onClick="{{ u.mute }}" style="min-width: 72px; min-height: 44px; border: 2px solid #17151C; border-radius: 22px; background: {{ u.muteBg }}; color: {{ u.muteFg }}; font-weight: 600">{{ u.muteLabel }}</button>
+</div>
+<div style="opacity: {{ u.dim }}"><div style="margin-bottom: 8px; font-weight: 600">{{ u.state }}</div><div style="display: flex; align-items: flex-end; gap: 12px; min-height: 76px">
+<div style="font-size: 92px; line-height: 0.82; font-weight: 700; letter-spacing: -0.05em; font-variant-numeric: tabular-nums">{{ u.now }}</div>
+<div style="padding-bottom: 2px; font-weight: 600">{{ u.title }}<div style="font-weight: 500">{{ u.queue }}</div></div>
+</div></div>
+<div role="group" aria-label="Bank" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ u.banks }}" as="k" hint-placeholder-count="4"><button type="button" aria-pressed="{{ k.on }}" onClick="{{ k.pick }}" style="min-height: 44px; padding: 0; white-space: nowrap; font-size: 14px; border: 0; border-bottom: 4px solid {{ k.line }}; background: transparent; color: #17151C; font-weight: {{ k.weight }}">{{ k.label }}</button></sc-for>
+</div>
+<div role="group" aria-label="Patterns" style="flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(54px, 1fr); gap: 6px">
+<sc-for list="{{ u.pads }}" as="p" hint-placeholder-count="16"><button type="button" aria-label="{{ p.aria }}" onClick="{{ p.pick }}" style="border: 2px {{ p.edge }} #17151C; border-radius: 12px; background: {{ p.bg }}; color: {{ p.fg }}; font-size: 18px; font-weight: 700">{{ p.label }}</button></sc-for>
+</div>
+<a href="{{ u.href }}" style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: #17151C; font-weight: 600; text-decoration: none"><span>{{ u.open }}</span><svg aria-hidden="true" width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="#17151C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7H18M12 1L18 7L12 13"></path></svg></a>
+</section>
+</sc-for>
+</main>
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px"><h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 700">Scenes</h2><span style="font-size: 16px; color: #D9D5E0">{{ sceneNote }}</span></div>
+<section aria-label="Scenes" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px">
+<sc-for list="{{ scenes }}" as="s" hint-placeholder-count="6">
+<button type="button" aria-pressed="{{ s.on }}" onClick="{{ s.go }}" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 0; border-radius: 16px; background: {{ s.bg }}; color: {{ s.fg }}; text-align: left">
+<span style="font-size: 18px; font-weight: 700">{{ s.name }}</span>
+<span style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ s.chips }}" as="c" hint-placeholder-count="4"><span title="{{ c.t }}" style="padding: 5px 0; border-radius: 7px; background: {{ c.color }}; color: #17151C; text-align: center; font-size: 13px; font-weight: 700">{{ c.n }}</span></sc-for>
+</span>
+</button>
+</sc-for>
+<button type="button" style="min-height: 84px; border: 2px dashed #6E6877; border-radius: 16px; background: transparent; color: #F6F3F8; font-size: 16px; font-weight: 600">Save this combination</button>
+</section>
+<div style="color: #B9B4C2; font-size: 13px">Sample patterns. Click a pad while playing and it waits for the next bar.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+const U = [
+  { name: 'T-8', role: 'Drums and bass', color: '#FF7D5C', banks: 4, per: 16, href: 'EditorT8.dc.html', open: 'Edit pattern', full: 11, titles: ['Slow walk', 'Back room', 'Two step', 'Night bus'] },
+  { name: 'J-6', role: 'Chords', color: '#7CC7FF', banks: 8, per: 8, href: 'EditorJ6.dc.html', open: 'Edit chords', full: 5, titles: ['Open window', 'Soft minor', 'Sunday', 'Long road'] },
+  { name: 'S-1', role: 'Lead synth', color: '#FFD84D', banks: 4, per: 16, href: 'SoundsS1.dc.html', open: 'Sounds and lines', full: 9, titles: ['Wide saw', 'Little bell', 'Glass pluck', 'Thin line'] },
+  { name: 'P-6', role: 'Samples', color: '#F7A8DA', banks: 4, per: 16, href: 'EditorP6.dc.html', open: 'Edit samples', full: 7, titles: ['Tape hiss', 'Vocal chop', 'Rain loop', 'Dust'] }
+];
+const S = [['Intro', [0, 8, 2, 5]], ['Verse', [4, 9, 2, 1]], ['Chorus', [6, 10, 3, 1]], ['Break', [1, 8, 5, 4]], ['Outro', [0, 11, 2, 5]]];
+const INK = '#17151C';
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { playing: false, step: 0, scene: 1, cur: S[1][1].slice(), next: [null, null, null, null], bank: [0, 1, 0, 0], mute: [false, false, false, false] }; }
+  componentDidMount() { this.t = setInterval(() => { if (this.state.playing) this.tick(); }, 125); }
+  componentWillUnmount() { clearInterval(this.t); }
+  tick() { this.setState((s) => { const step = (s.step + 1) % 16; if (step) return { step }; return { step, cur: s.cur.map((c, i) => s.next[i] ?? c), next: [null, null, null, null] }; }); }
+  set(key, i, v) { const a = this.state[key].slice(); a[i] = v; this.setState({ [key]: a }); }
+  pick(i, n) { if (this.state.playing) this.set('next', i, n === this.state.cur[i] ? null : n); else this.set('cur', i, n); this.setState({ scene: -1 }); }
+  scene(i) { const p = S[i][1].slice(); const bank = p.map((n, k) => Math.floor(n / U[k].per)); this.setState(this.state.playing ? { scene: i, next: p, bank } : { scene: i, cur: p, bank }); }
+  label(u, n) { return (Math.floor(n / u.per) + 1) + '-' + (n % u.per + 1); }
+  renderVals() {
+    const s = this.state;
+    return {
+      playing: s.playing, stopped: !s.playing,
+      toggle: () => this.setState({ playing: !s.playing, step: 0 }),
+      sceneNote: s.scene >= 0 ? 'One tap switches all four. ' + S[s.scene][0] + ' plays ' + S[s.scene][1].map((n, k) => U[k].titles[n % 4]).join(', ') + '.' : 'One tap switches all four. This combination isn\u2019t saved yet.',
+      beats: Array.from({ length: 16 }, (_, i) => ({ bg: s.playing && i === s.step ? '#FFFFFF' : i % 4 ? '#35313C' : '#6E6877' })),
+      units: U.map((u, i) => ({
+        ...u, now: this.label(u, s.cur[i]), title: u.titles[s.cur[i] % 4],
+        state: (s.mute[i] ? 'Silent: bank ' : s.playing ? 'Playing bank ' : 'Ready: bank ') + (Math.floor(s.cur[i] / u.per) + 1) + ', pattern ' + (s.cur[i] % u.per + 1), queue: s.next[i] !== null && s.next[i] !== s.cur[i] ? 'Next: ' + this.label(u, s.next[i]) : '',
+        muted: s.mute[i], mute: () => this.set('mute', i, !s.mute[i]), muteLabel: s.mute[i] ? 'Muted' : 'Mute',
+        muteBg: s.mute[i] ? INK : 'transparent', muteFg: s.mute[i] ? u.color : INK, dim: s.mute[i] ? 0.45 : 1,
+        banks: Array.from({ length: u.banks }, (_, b) => ({ label: 'Bank ' + (b + 1), on: s.bank[i] === b, weight: s.bank[i] === b ? 700 : 500, line: s.bank[i] === b ? INK : 'rgba(23,21,28,0.2)', pick: () => this.set('bank', i, b) })),
+        pads: Array.from({ length: u.per }, (_, k) => {
+          const n = s.bank[i] * u.per + k, on = n === s.cur[i], q = s.next[i] === n && !on, has = s.bank[i] < 2 ? (k * 7 + i) % 16 < u.full + 3 : k < 3;
+          return { label: String(k + 1), aria: u.name + ' pattern ' + this.label(u, n) + (has ? '' : ', empty'), edge: has || on || q ? 'solid' : 'dashed', bg: on ? INK : q ? '#FFFFFF' : has ? 'rgba(255,255,255,0.35)' : 'transparent', fg: on ? u.color : INK, pick: () => this.pick(i, n) };
+        })
+      })),
+      scenes: S.map(([name, p], i) => ({ name, on: s.scene === i, bg: s.scene === i ? '#F6F3F8' : '#2A2730', fg: s.scene === i ? INK : '#F6F3F8', go: () => this.scene(i), chips: p.map((n, k) => ({ n: this.label(U[k], n), t: U[k].name + ': ' + U[k].titles[n % 4], color: U[k].color })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+# Real backups are private. Never commit them.
+backups/
+*.PRM
+*.zip

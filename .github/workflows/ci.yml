@@ -1,0 +1,26 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run types
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: First load stays under 500 KB compressed
+        run: test "$(gzip -c dist/index.html | wc -c)" -lt 500000
+      - uses: actions/upload-artifact@v4
+        with: { name: Jam, path: dist/index.html }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: test-results, path: test-results }

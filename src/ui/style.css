@@ -1,0 +1,27 @@
+@font-face { font-family: 'Instrument Sans'; font-weight: 400 700; font-display: swap; src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2'); }
+:root { --ground: #17151c; --raised: #26232d; --line: #57525f; --ink: #17151c; --light: #f6f3f8; --soft: #d9d5e0; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--light); font: 16px/1.4 'Instrument Sans', system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2, h3 { line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+ul { list-style: none; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.45; }
+:focus-visible { outline: 3px solid var(--focus, #fff); outline-offset: 2px; }
+.on-color { --focus: #17151c; color: var(--ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1.5px solid currentColor; border-radius: 22px; background: transparent; font-weight: 600; text-decoration: none; color: inherit; }
+.btn:hover:not(:disabled) { background: rgb(128 120 140 / 0.22); }
+.btn.solid { border-color: var(--light); background: var(--light); color: var(--ink); }
+.btn.solid:hover:not(:disabled) { background: #fff; }
+.on-color .btn.solid { border-color: var(--ink); background: var(--ink); color: #fff; }
+.on-color .btn.solid:hover:not(:disabled) { background: #332f3c; }
+.btn.big { min-height: 60px; padding: 0 30px; border-radius: 30px; font-size: 18px; font-weight: 700; }
+.btn.plain { border-color: transparent; padding: 0 10px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.field { min-height: 44px; padding: 0 12px; border: 1.5px solid currentColor; border-radius: 12px; background: transparent; }
+select.field option { background: #fff; color: #17151c; }
+.num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) { button, .btn { transition: background-color 0.12s; } }

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Write to the T-8</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#17151C}a:hover{color:#17151C}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 18px; background: #FF7D5C; color: #17151C; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.4">
+<header style="display: flex; align-items: center; justify-content: space-between">
+<a href="RigPhone.dc.html" style="display: flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none">Cancel</a>
+<span style="font-weight: 600">Step {{ num }} of 4</span>
+</header>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="4"><div style="height: 8px; border-radius: 4px; background: {{ b.bg }}"></div></sc-for></div>
+<h1 style="margin: 0; font-size: 42px; line-height: 1.02; font-weight: 700; letter-spacing: -0.025em">{{ head }}</h1>
+<p style="margin: 0">{{ body }}</p>
+
+<sc-if value="{{ showUnit }}" hint-placeholder-val="{{ true }}">
+<div role="img" aria-label="{{ unitAlt }}" style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 22px; background: #17151C">
+<div style="display: flex; justify-content: space-between; align-items: center"><div style="display: grid; place-items: center; width: 118px; height: 54px; border-radius: 8px; background: #3A1712; color: #FF7D5C; font-size: 32px; line-height: 1; font-weight: 700; letter-spacing: 0.06em">{{ display }}</div><div style="display: flex; gap: 8px"><sc-for list="{{ dials }}" as="d" hint-placeholder-count="4"><span style="width: 30px; height: 30px; box-sizing: border-box; border-radius: 15px; border: 3px solid #57525F"></span></sc-for></div></div>
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ keys }}" as="k" hint-placeholder-count="16"><span style="height: 38px; border-radius: 7px; background: {{ k.bg }}"></span></sc-for></div>
+<div style="display: flex; gap: 8px"><sc-for list="{{ buttons }}" as="k" hint-placeholder-count="3"><span style="flex: {{ k.grow }} 1 0; display: grid; place-items: center; height: 52px; border-radius: 10px; background: {{ k.bg }}; color: #17151C; font-weight: 700">{{ k.label }}</span></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showList }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ changes }}" as="c" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #17151C; color: #F6F3F8"><span style="font-size: 24px; font-weight: 700; color: #FF7D5C">{{ c.slot }}</span><span><span style="display: block; font-weight: 700">{{ c.name }}</span><span style="font-size: 15px; color: #D9D5E0">{{ c.what }}</span></span></div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; font-weight: 600"><svg aria-hidden="true" style="flex: none" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#17151C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15L11 21L23 8"></path></svg><span>Backup saved just now. The other 61 patterns stay exactly as they are.</span></div>
+</sc-if>
+
+<div style="flex: 1 1 auto"></div>
+<sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ back }}" style="min-height: 44px; border: 0; background: transparent; color: #17151C; font-weight: 600">Go back a step</button></sc-if>
+<sc-if value="{{ showNext }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ next }}" style="min-height: 60px; border: 0; border-radius: 30px; background: #17151C; color: #FFFFFF; font-size: 18px; font-weight: 700">{{ cta }}</button></sc-if>
+<sc-if value="{{ showDone }}" hint-placeholder-val="{{ false }}"><a href="RigPhone.dc.html" style="display: grid; place-items: center; min-height: 60px; border-radius: 30px; background: #17151C; color: #FFFFFF; font-size: 18px; font-weight: 700; text-decoration: none">Back to Jam</a></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const ST = [
+  { head: 'Start the T-8 as a drive', body: 'Switch it off. Hold PLAY while you switch it on, then wait about a minute for the lights to fill.', cta: 'Choose the T-8 drive', lit: 'PLAY', display: '', alt: 'The T-8 with its PLAY button lit', fill: 10 },
+  { head: '3 patterns will change', body: 'Everything else on the T-8 is left alone.', cta: 'Write to the T-8' },
+  { head: 'Eject it, then press ACCENT', body: 'The files are written and checked. Eject the T-8 drive first. Once it’s gone, press ACCENT on the T-8.', cta: 'I pressed ACCENT', lit: 'ACCENT', display: '', alt: 'The T-8 with its ACCENT button lit', fill: 0 },
+  { head: 'Wait for dOnE', body: 'Keep the T-8 switched on until its display says dOnE. Then switch it off and on again, and your new patterns are ready.', lit: '', display: 'dOnE', alt: 'The T-8 display showing dOnE', fill: 16 }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0 }; }
+  renderVals() {
+    const i = this.state.i, s = ST[i];
+    return {
+      num: i + 1, head: s.head, body: s.body, cta: s.cta || '', display: s.display || '', unitAlt: s.alt || '',
+      bars: ST.map((_, k) => ({ bg: k <= i ? '#17151C' : 'rgba(23,21,28,0.22)' })),
+      showUnit: i !== 1, showList: i === 1, showBack: i > 0 && i < 3, showNext: i < 3, showDone: i === 3,
+      next: () => this.setState({ i: i + 1 }), back: () => this.setState({ i: i - 1 }),
+      dials: [1, 2, 3, 4].map((id) => ({ id })),
+      keys: Array.from({ length: 16 }, (_, k) => ({ bg: k < (s.fill || 0) ? '#FF7D5C' : '#3D3945' })),
+      buttons: ['PLAY', 'ACCENT', ''].map((label) => ({ label: label === s.lit ? label : '', bg: label && label === s.lit ? '#FFFFFF' : '#57525F', grow: label && label === s.lit ? 2 : 1 })),
+      changes: [{ slot: '1-5', name: 'Slow walk', what: 'Drums and bass edited' }, { slot: '1-6', name: 'Back room', what: 'Two open hats added' }, { slot: '2-1', name: 'Two step', what: 'New pattern in an empty slot' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>J-6 editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#17151C}
+a{color:#F6F3F8}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.knob input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.knob:focus-within{outline:3px solid #17151C;outline-offset:2px;border-radius:12px}
+</style>
+</helmet>
+<div style="min-height: 1000px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: #17151C; color: #F6F3F8; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.35">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<a href="Main.dc.html" aria-label="Back to Jam" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; background: #2A2730; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#F6F3F8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8L8 14"></path></svg>Jam</a>
+<div><h1 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 700">J-6 · 2-2 Soft minor</h1><div style="color: #B9B4C2">16 steps · A minor · 120 BPM</div></div>
+<div style="flex: 1 1 0; min-width: 0"></div>
+<div role="group" aria-label="Play through" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 26px; background: #2A2730">
+<sc-for list="{{ modes }}" as="m" hint-placeholder-count="3"><button type="button" aria-pressed="{{ m.on }}" onClick="{{ m.pick }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: {{ m.bg }}; color: {{ m.fg }}; font-weight: 600">{{ m.label }}</button></sc-for>
+</div>
+<button type="button" onClick="{{ toggle }}" style="width: 116px; min-height: 52px; border: 0; border-radius: 26px; background: #F6F3F8; color: #17151C; font-size: 17px; font-weight: 700">{{ playLabel }}</button>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 20px; background: #7CC7FF; color: #17151C">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><div><h2 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 700">Your chords, in order</h2><span style="font-weight: 500">Pick a step, then tap a chord below to put it there.</span></div>
+<div role="group" aria-label="Steps shown" style="display: flex; gap: 6px"><sc-for list="{{ pages }}" as="p" hint-placeholder-count="2"><button type="button" aria-pressed="{{ p.on }}" onClick="{{ p.pick }}" style="min-height: 44px; padding: 0 14px; border: 2px solid #17151C; border-radius: 22px; background: {{ p.bg }}; color: {{ p.fg }}; font-weight: 700">{{ p.label }}</button></sc-for></div></div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px">
+<sc-for list="{{ steps }}" as="t" hint-placeholder-count="8"><button type="button" aria-label="{{ t.aria }}" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 140px; padding: 12px; border: 2px {{ t.edge }} #17151C; border-radius: 14px; background: {{ t.bg }}; color: {{ t.fg }}; text-align: left; box-shadow: {{ t.ring }}"><span style="display: flex; justify-content: space-between; font-weight: 600"><span>{{ t.n }}</span><span>{{ t.tie }}</span></span><span style="font-size: {{ t.size }}; line-height: 1; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap">{{ t.name }}</span><span style="font-size: 13px; font-weight: 500">{{ t.style }}</span></button></sc-for>
+</div>
+
+<div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; margin-bottom: 8px"><h3 style="margin: 0; font-size: 18px; font-weight: 700">How step {{ stepNo }} plays</h3><span style="font-weight: 500">{{ styleText }}</span></div>
+<svg role="img" aria-label="Sketch of the rhythm for this step" viewBox="0 0 640 130" preserveAspectRatio="none" style="display: block; width: 100%; height: 150px; border-radius: 14px; background: #17151C">
+<sc-for list="{{ grid }}" as="g" hint-placeholder-count="3"><rect x="{{ g.x }}" y="0" width="1.5" height="130" fill="#45404E"></rect></sc-for>
+<sc-for list="{{ hits }}" as="h" hint-placeholder-count="16"><rect x="{{ h.x }}" y="{{ h.y }}" width="{{ h.w }}" height="11" rx="4" fill="{{ h.fill }}"></rect></sc-for>
+</svg>
+</div>
+
+<div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-bottom: 10px"><div><h3 style="margin: 0; font-size: 18px; font-weight: 700">Chord set 24</h3><span style="font-weight: 500">Laid out like the J-6's keys. Dashed chords fall outside A minor.</span></div><div style="display: flex; gap: 6px"><button type="button" aria-label="Previous chord set" style="width: 44px; min-height: 44px; border: 2px solid #17151C; border-radius: 22px; background: transparent; color: #17151C; font-size: 18px; font-weight: 700">−</button><button type="button" aria-label="Next chord set" style="width: 44px; min-height: 44px; border: 2px solid #17151C; border-radius: 22px; background: transparent; color: #17151C; font-size: 18px; font-weight: 700">+</button></div></div>
+<div style="overflow-x: auto"><div style="min-width: 620px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ black }}" as="k" hint-placeholder-count="5"><button type="button" aria-label="{{ k.aria }}" onClick="{{ k.pick }}" style="grid-column: {{ k.col }}; min-height: 78px; padding: 0 2px; border: 2px {{ k.edge }} #17151C; border-radius: 12px; background: {{ k.bg }}; color: {{ k.fg }}; font-size: 15px; font-weight: 700; white-space: nowrap">{{ k.name }}</button></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ white }}" as="k" hint-placeholder-count="7"><button type="button" aria-label="{{ k.aria }}" onClick="{{ k.pick }}" style="min-height: 100px; border: 2px {{ k.edge }} #17151C; border-radius: 12px; background: {{ k.bg }}; color: {{ k.fg }}; font-size: 18px; font-weight: 700">{{ k.name }}</button></sc-for></div>
+</div></div>
+</div>
+</main>
+
+<aside style="flex: 1 1 290px; display: flex; flex-direction: column; gap: 12px">
+<section style="display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 20px; background: #F6F3F8; color: #17151C">
+<h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 700">Step {{ stepNo }}: {{ stepName }}</h2>
+<sc-for list="{{ voices }}" as="o" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 44px 52px 44px; align-items: center; gap: 4px"><span style="font-weight: 600">{{ o.label }}</span><button type="button" aria-label="{{ o.downAria }}" onClick="{{ o.down }}" style="height: 44px; border: 0; border-radius: 12px; background: #E2DDE8; color: #17151C; font-size: 18px; font-weight: 700">−</button><span style="text-align: center; font-size: 18px; font-weight: 700">{{ o.note }}</span><button type="button" aria-label="{{ o.upAria }}" onClick="{{ o.up }}" style="height: 44px; border: 0; border-radius: 12px; background: #E2DDE8; color: #17151C; font-size: 18px; font-weight: 700">+</button></div>
+</sc-for>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 4px"><button type="button" aria-pressed="{{ tied }}" onClick="{{ tie }}" style="min-height: 44px; border: 2px solid #17151C; border-radius: 22px; background: {{ tieBg }}; color: {{ tieFg }}; font-weight: 600">Hold from last</button><button type="button" onClick="{{ clear }}" style="min-height: 44px; border: 2px solid #17151C; border-radius: 22px; background: transparent; color: #17151C; font-weight: 600">Empty step</button></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border-radius: 20px; background: #2A2730">
+<div><h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 700">Playing style</h2><span style="color: #D9D5E0">From this step on, until another step changes it.</span></div>
+<div role="group" aria-label="Style" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ styles }}" as="y" hint-placeholder-count="9"><button type="button" aria-pressed="{{ y.on }}" onClick="{{ y.pick }}" style="min-height: 48px; padding: 0; border: 0; border-radius: 12px; background: {{ y.bg }}; color: {{ y.fg }}; font-weight: 600">{{ y.label }}</button></sc-for></div>
+<span style="font-weight: 600">Variation</span>
+<div role="group" aria-label="Variation" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ vars }}" as="y" hint-placeholder-count="12"><button type="button" aria-pressed="{{ y.on }}" onClick="{{ y.pick }}" style="min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: {{ y.bg }}; color: {{ y.fg }}; font-weight: 600">{{ y.label }}</button></sc-for></div>
+</section>
+</aside>
+</div>
+
+<section aria-label="Sound" style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding: 16px 20px; border-radius: 20px; background: #CDE9FF; color: #17151C">
+<div style="flex: 1 1 230px"><h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 700">Sound 3-4</h2><span style="font-weight: 500">You hear these in the app. The J-6 gets them when you write the pattern.</span></div>
+<div style="flex: 3 1 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 6px">
+<sc-for list="{{ knobs }}" as="k" hint-placeholder-count="8">
+<div class="knob" style="position: relative; display: flex; flex-direction: column; align-items: center"><svg aria-hidden="true" width="60" height="56" viewBox="0 0 60 56"><path d="{{ k.track }}" fill="none" stroke="rgba(23,21,28,0.2)" stroke-width="5" stroke-linecap="round"></path><path d="{{ k.arc }}" fill="none" stroke="#17151C" stroke-width="5" stroke-linecap="round"></path><circle cx="30" cy="30" r="18" fill="#17151C"></circle><line x1="{{ k.x1 }}" y1="{{ k.y1 }}" x2="{{ k.x2 }}" y2="{{ k.y2 }}" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"></line></svg><span style="font-size: 13px; line-height: 1.2; font-weight: 600; white-space: nowrap">{{ k.name }}</span><span style="font-size: 13px; line-height: 1.2">{{ k.v }}</span><input type="range" aria-label="{{ k.name }}" min="0" max="255" value="{{ k.v }}" onChange="{{ k.set }}"></div>
+</sc-for>
+</div>
+<a href="Transfer.dc.html" style="display: flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: 26px; background: #17151C; color: #FFFFFF; font-weight: 700; text-decoration: none">Write to the J-6</a>
+</section>
+<div style="color: #B9B4C2; font-size: 13px">Sample chords and sketched rhythms, not the J-6's own.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+const INK = '#17151C', SKY = '#7CC7FF', NN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const C = [['Cmaj7', [48, 55, 64, 71]], ['A7/C♯', [49, 57, 64, 67]], ['Dm7', [50, 57, 60, 65]], ['B7/D♯', [51, 57, 59, 66]], ['Em7', [52, 59, 62, 67]], ['Fmaj7', [53, 57, 60, 64]], ['F♯m7♭5', [54, 57, 60, 64]], ['G6', [43, 50, 59, 64]], ['E7/G♯', [44, 52, 59, 62]], ['Am9', [45, 55, 60, 71]], ['B♭maj7', [46, 53, 57, 62]], ['Bm7♭5', [47, 53, 57, 62]]];
+const ST = ['Arp 1', 'Arp 2', 'Arp 3', 'Gate 1', 'Gate 2', 'Phrase 1', 'Phrase 2', 'Phrase 3', 'Phrase 4'];
+const ABOUT = ['Arp plays the notes one at a time.', 'Gate plays the whole chord in short bursts.', 'Phrase plays the chord like a keyboard part.'];
+const KN = [['Filter', 119], ['Resonance', 40], ['Envelope', 68], ['Attack', 0], ['Delay', 95], ['Delay time', 200], ['Reverb', 94], ['Reverb time', 150]];
+const polar = (t) => { const a = (135 + 270 * t) * Math.PI / 180; return [Math.cos(a), Math.sin(a)]; };
+const arc = (t) => { if (t < 0.004) return 'M0 0'; const [x, y] = polar(0), [p, q] = polar(t); return `M${30 + 26 * x} ${30 + 26 * y}A26 26 0 ${t > 2 / 3 ? 1 : 0} 1 ${30 + 26 * p} ${30 + 26 * q}`; };
+const mk = (c, style, tie) => c === null ? { notes: [], name: '' } : { notes: C[c][1].slice(), name: C[c][0], ...(style ? { style } : {}), tie: !!tie };
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 0, page: 0, mode: 0, playing: false, at: 0, knob: KN.map((k) => k[1]), steps: [mk(9, [5, 2]), mk(9, null, true), mk(5), mk(5, null, true), mk(0), mk(0, null, true), mk(7, [0, 3]), mk(8), mk(9, [5, 2]), mk(9, null, true), mk(2), mk(2, null, true), mk(5), mk(7), mk(4, [3, 1]), mk(null)] }; }
+  componentDidMount() { this.t = setInterval(() => { if (this.state.playing) this.setState((s) => { const at = (s.at + 1) % 256, i = Math.floor(at / 16); return { at, sel: i, page: Math.floor(i / 8) }; }); }, 62); }
+  componentWillUnmount() { clearInterval(this.t); }
+  styleAt(i) { for (let k = i; k >= 0; k--) if (this.state.steps[k].style) return this.state.steps[k].style; return [5, 2]; }
+  edit(o, adv) { const s = this.state, steps = s.steps.slice(); steps[s.sel] = { ...steps[s.sel], ...o }; const n = adv ? (s.sel + 1) % 16 : s.sel; this.setState({ steps, sel: n, page: Math.floor(n / 8) }); }
+  hits(notes, [y, v]) {
+    const out = [], d = v < 4 ? 2 : v < 8 ? 1 : 4, all = notes.map((_, i) => i), put = (t, w, vs) => vs.forEach((i) => out.push({ t, w, i }));
+    if (y < 3) { const o = y === 0 ? [0, 1, 2, 3] : y === 1 ? [3, 2, 1, 0] : [0, 1, 2, 3, 2, 1]; for (let t = 0, k = 0; t < 16; t += d, k++) put(t, d * 0.8, [o[(k + v) % o.length]]); }
+    else if (y < 5) { for (let t = 0; t < 16; t += d) if (y === 3 || (t / d) % 2) put(t, d * 0.45, all); }
+    else { const ph = [[0, 3, 6, 10, 12], [0, 6, 8, 14], [2, 5, 8, 11, 14], [0, 4, 7, 10]][y - 5]; ph.forEach((t, k) => put(t, Math.min(16 - t, k % 2 ? 1.4 : 2.4), (k + v) % 3 === 0 || k === 0 ? all : (k + v) % 2 ? [1, 2, 3] : [0, 2])); }
+    return out.filter((h) => h.i < notes.length);
+  }
+  renderVals() {
+    const s = this.state, cur = s.steps[s.sel], sty = this.styleAt(s.sel), say = (n) => NN[n % 12] + (Math.floor(n / 12) - 1);
+    const tick = s.at % 16, chip = (on) => ({ on, bg: on ? SKY : '#45404E', fg: on ? INK : '#F6F3F8' });
+    const key = (i) => { const on = cur.name === C[i][0]; return { name: C[i][0], aria: 'Put ' + C[i][0] + ' in step ' + (s.sel + 1), edge: [0, 2, 4, 5, 7, 9, 11].includes(i) ? 'solid' : 'dashed', bg: on ? INK : 'rgba(255,255,255,0.4)', fg: on ? SKY : INK, pick: () => this.edit({ notes: C[i][1].slice(), name: C[i][0], tie: false }, true) }; };
+    return {
+      modes: ['J-6 sounds', 'J-6 sequencer', 'App sounds'].map((label, i) => ({ label, on: s.mode === i, bg: s.mode === i ? SKY : 'transparent', fg: s.mode === i ? INK : '#F6F3F8', pick: () => this.setState({ mode: i }) })),
+      playLabel: s.playing ? 'Stop' : 'Play', toggle: () => this.setState({ playing: !s.playing, at: s.sel * 16 }),
+      pages: ['Steps 1 to 8', 'Steps 9 to 16'].map((label, i) => ({ label, on: s.page === i, bg: s.page === i ? INK : 'transparent', fg: s.page === i ? '#FFFFFF' : INK, pick: () => this.setState({ page: i, sel: i * 8 }) })),
+      steps: s.steps.slice(s.page * 8, s.page * 8 + 8).map((t, k) => { const i = s.page * 8 + k, on = i === s.sel, has = t.notes.length; return { n: i + 1, on, aria: 'Step ' + (i + 1) + ', ' + (t.tie ? 'held' : has ? t.name : 'empty'), name: t.tie ? 'held' : has ? t.name : 'empty', size: t.tie || !has ? '17px' : t.name.length > 6 ? '19px' : '24px', tie: t.tie ? '←' : '', style: t.style ? ST[t.style[0]] + ', ' + (t.style[1] + 1) : '', edge: has && !t.tie ? 'solid' : 'dashed', bg: on ? INK : has && !t.tie ? 'rgba(255,255,255,0.4)' : 'transparent', fg: on ? '#FFFFFF' : INK, ring: on ? '0 0 0 3px #FFFFFF' : 'none', pick: () => this.setState({ sel: i }) }; }),
+      stepNo: s.sel + 1, stepName: cur.notes.length ? cur.name : 'empty', styleText: ST[sty[0]] + ', variation ' + (sty[1] + 1) + '. ' + ABOUT[sty[0] < 3 ? 0 : sty[0] < 5 ? 1 : 2],
+      grid: [1, 2, 3].map((i) => ({ x: i * 160 })),
+      hits: this.hits(cur.notes, sty).map((h) => ({ x: h.t * 40 + 4, w: Math.max(6, h.w * 40 - 4), y: Math.max(4, Math.min(115, 112 - (cur.notes[h.i] - 42) * 3.3)), fill: s.playing && tick >= h.t && tick < h.t + h.w ? '#FFFFFF' : SKY })),
+      black: [[1, 2], [3, 4], [6, 8], [8, 10], [10, 12]].map(([i, c]) => ({ ...key(i), col: c + ' / span 2' })), white: [0, 2, 4, 5, 7, 9, 11].map(key),
+      voices: [3, 2, 1, 0].map((i) => { const n = cur.notes[i], mv = (d) => () => { const notes = cur.notes.length ? cur.notes.slice() : [45, 52, 57, 60]; notes[i] = Math.max(24, Math.min(96, notes[i] + d)); this.edit({ notes, name: 'Custom', tie: false }); }, label = ['Lowest note', 'Note 2', 'Note 3', 'Highest note'][i]; return { label, note: n === undefined ? '–' : say(n), up: mv(1), down: mv(-1), upAria: label + ' up', downAria: label + ' down' }; }),
+      tied: !!cur.tie, tieBg: cur.tie ? INK : 'transparent', tieFg: cur.tie ? '#FFFFFF' : INK, tie: () => this.edit({ tie: !cur.tie }), clear: () => this.edit({ notes: [], name: '', tie: false }),
+      styles: ST.map((label, i) => ({ label, ...chip(sty[0] === i), pick: () => this.edit({ style: [i, sty[1]] }) })),
+      vars: Array.from({ length: 12 }, (_, i) => ({ label: i + 1, ...chip(sty[1] === i), pick: () => this.edit({ style: [sty[0], i] }) })),
+      knobs: KN.map(([name], i) => { const v = s.knob[i], [x, y] = polar(v / 255); return { name, v, track: arc(1), arc: arc(v / 255), x1: 30 + 7 * x, y1: 30 + 7 * y, x2: 30 + 14 * x, y2: 30 + 14 * y, set: (e) => { const knob = s.knob.slice(); knob[i] = Number(e.target.value); this.setState({ knob }); } }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

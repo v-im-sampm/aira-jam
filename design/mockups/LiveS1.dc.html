@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>S-1 live view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#17151C}
+a{color:#F6F3F8}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.4}
+button:focus-visible,a:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.knob input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.knob:focus-within{outline:3px solid #17151C;outline-offset:2px;border-radius:12px}
+</style>
+</helmet>
+<div style="min-height: 1470px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #17151C; color: #F6F3F8; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.3">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px">
+<a href="Main.dc.html" aria-label="Back to Jam" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; background: #2A2730; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#F6F3F8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8L8 14"></path></svg>Jam</a>
+<div><h1 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 700">S-1 · {{ slot }} {{ title }}</h1><div style="color: #B9B4C2">{{ source }}</div></div>
+<div style="flex: 1 1 0; min-width: 0"></div>
+<button type="button" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1.5px solid #57525F; border-radius: 22px; background: transparent; color: #F6F3F8; font-weight: 600"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: #FFD84D"></span>Connected</button>
+<button type="button" aria-pressed="{{ mirror }}" onClick="{{ flip }}" style="min-height: 44px; padding: 0 14px; border: 1.5px solid {{ mirrorLine }}; border-radius: 22px; background: {{ mirrorBg }}; color: {{ mirrorFg }}; font-weight: 600">{{ mirrorLabel }}</button>
+<button type="button" aria-label="Undo" disabled="{{ noUndo }}" onClick="{{ undo }}" style="display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid #57525F; border-radius: 22px; background: transparent"><svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="#F6F3F8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1L1.5 5.5L6 10M2 5.5H11A5 4.7 0 0 1 11 15H7"></path></svg></button>
+<button type="button" aria-label="Redo" disabled="{{ noRedo }}" onClick="{{ redo }}" style="display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid #57525F; border-radius: 22px; background: transparent"><svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="#F6F3F8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1L16.5 5.5L12 10M16 5.5H7A5 4.7 0 0 0 7 15H11"></path></svg></button>
+<button type="button" title="Silences every note that is stuck on" onClick="{{ panic }}" style="min-height: 44px; padding: 0 14px; border: 1.5px solid #57525F; border-radius: 22px; background: transparent; color: #F6F3F8; font-weight: 600">Panic</button>
+<button type="button" onClick="{{ toggle }}" style="width: 104px; min-height: 52px; border: 0; border-radius: 26px; background: #F6F3F8; color: #17151C; font-size: 17px; font-weight: 700">{{ playLabel }}</button>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px">
+<nav aria-label="S-1 screens" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 26px; background: #2A2730"><a href="SoundsS1.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 600; text-decoration: none">Sounds</a><a href="LiveS1.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #FFD84D; color: #17151C; font-weight: 600; text-decoration: none">Live controls</a><a href="InspectorS1.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 600; text-decoration: none">Full patch</a></nav>
+<div aria-live="polite" style="flex: 1 1 320px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 12px 18px; border-radius: 16px; background: #F6F3F8; color: #17151C"><span style="font-size: 20px; font-weight: 700">{{ tipName }}</span><span style="font-size: 16px">{{ tipText }}</span></div>
+</div>
+
+<main style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 12px">
+<sc-for list="{{ cols }}" as="col" hint-placeholder-count="3">
+<div style="flex: 1 1 330px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ col.cards }}" as="c" hint-placeholder-count="3">
+<section aria-label="{{ c.name }}" style="flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 20px; background: {{ c.bg }}; color: #17151C">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px"><h2 style="margin: 0; font-size: 23px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em">{{ c.name }}</h2><span style="font-size: 14px; font-weight: 500">{{ c.note }}</span></div>
+<sc-if value="{{ c.hasPic }}" hint-placeholder-val="{{ true }}"><svg role="img" aria-label="{{ c.alt }}" viewBox="0 0 300 100" preserveAspectRatio="none" style="display: block; width: 100%; height: 104px; opacity: {{ c.picDim }}"><path d="{{ c.path }}" fill="{{ c.fill }}" stroke="#17151C" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path><ellipse cx="{{ c.dx }}" cy="{{ c.dy }}" rx="{{ c.rx }}" ry="{{ c.ry }}" fill="#FFFFFF" stroke="#17151C" stroke-width="3" vector-effect="non-scaling-stroke"></ellipse></svg></sc-if>
+<div style="display: grid; grid-template-columns: repeat({{ c.n }}, minmax(0, 1fr)); gap: 10px 4px; opacity: {{ c.dim }}">
+<sc-for list="{{ c.knobs }}" as="k" hint-placeholder-count="4">
+<div class="knob" style="position: relative; display: flex; flex-direction: column; align-items: center; text-align: center">
+<svg aria-hidden="true" width="60" height="56" viewBox="0 0 60 56">
+<path d="{{ k.track }}" fill="none" stroke="rgba(23,21,28,0.2)" stroke-width="5" stroke-linecap="round"></path>
+<path d="{{ k.arc }}" fill="none" stroke="#17151C" stroke-width="5" stroke-linecap="round"></path>
+<circle cx="30" cy="30" r="18" fill="{{ k.disc }}" stroke="#17151C" stroke-width="2" stroke-dasharray="{{ k.dash }}"></circle>
+<line x1="{{ k.x1 }}" y1="{{ k.y1 }}" x2="{{ k.x2 }}" y2="{{ k.y2 }}" stroke="#FFFFFF" stroke-width="{{ k.lw }}" stroke-linecap="round"></line>
+<text x="30" y="36" text-anchor="middle" font-size="17" font-weight="700" fill="#17151C">{{ k.q }}</text>
+</svg>
+<span style="font-size: 13px; line-height: 1.2; font-weight: 600; white-space: nowrap">{{ k.name }}</span><span style="font-size: 13px; line-height: 1.2; min-height: 16px; font-variant-numeric: tabular-nums">{{ k.shown }}</span>
+<input type="range" aria-label="{{ k.aria }}" min="0" max="{{ k.max }}" value="{{ k.value }}" onChange="{{ k.set }}" onFocus="{{ k.tip }}">
+</div>
+</sc-for>
+</div>
+<sc-for list="{{ c.picks }}" as="g" hint-placeholder-count="1">
+<div role="group" aria-label="{{ g.name }}" style="display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 8px"><span style="font-size: 13px; line-height: 1.15; font-weight: 600">{{ g.name }}</span><div style="display: flex; gap: 3px; padding: 3px; border-radius: 12px; border: 1.5px {{ g.edge }} #17151C">
+<sc-for list="{{ g.opts }}" as="o" hint-placeholder-count="3"><button type="button" aria-label="{{ o.aria }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="flex: 1 1 auto; min-width: 0; min-height: 34px; padding: 0 4px; border: 0; border-radius: 8px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 13px; font-weight: 600; white-space: nowrap"><sc-if value="{{ o.icon }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="{{ o.fg }}" stroke-width="2" stroke-linejoin="round"><path d="{{ o.icon }}"></path></svg></sc-if>{{ o.label }}</button></sc-for>
+</div></div>
+</sc-for>
+</section>
+</sc-for>
+</div>
+</sc-for>
+</main>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<section aria-label="Patterns" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 20px; background: #2A2730">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><div><h2 style="margin: 0; font-size: 20px; line-height: 1.1; font-weight: 700">Patterns</h2><span style="color: #D9D5E0">A dot marks a pattern with changes you haven't saved.</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ actions }}" as="a" hint-placeholder-count="4"><button type="button" disabled="{{ a.off }}" onClick="{{ a.go }}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: #45404E; color: #F6F3F8; font-weight: 600">{{ a.label }}</button></sc-for>
+</div></div>
+<sc-for list="{{ banks }}" as="b" hint-placeholder-count="4">
+<div role="group" aria-label="{{ b.name }}" style="display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 6px"><span style="font-weight: 600">{{ b.name }}</span><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(36px, 1fr)); gap: 4px"><sc-for list="{{ b.pads }}" as="p" hint-placeholder-count="16"><button type="button" aria-label="{{ p.aria }}" aria-pressed="{{ p.on }}" onClick="{{ p.pick }}" style="position: relative; height: 36px; padding: 0; border: 0; border-radius: 9px; background: {{ p.bg }}; color: {{ p.fg }}; font-weight: 700">{{ p.label }}<span aria-hidden="true" style="position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 3px; background: {{ p.dot }}"></span></button></sc-for></div></div>
+</sc-for>
+</section>
+<section aria-label="From the backup" style="flex: 1 1 300px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 20px; border: 2px dashed #8B8495">
+<div><h2 style="margin: 0 0 4px; font-size: 20px; line-height: 1.1; font-weight: 700">From the backup, not live</h2><div style="color: #D9D5E0">MIDI can't reach these. Change them here, then write them with Transfer.</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 28px"><div style="font-weight: 600">Delay feedback<div style="font-size: 28px; line-height: 1.1; font-weight: 700">42</div></div><div style="font-weight: 600">Tempo<div style="font-size: 28px; line-height: 1.1; font-weight: 700">120</div></div></div>
+<div style="font-weight: 600">Chop grid<div aria-hidden="true" style="margin-top: 6px; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px"><sc-for list="{{ chop }}" as="h" hint-placeholder-count="16"><span style="height: 24px; border-radius: 3px; background: {{ h.bg }}"></span></sc-for></div></div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1470}}'>
+const INK = '#17151C';
+const K = {
+  sq: ['Square', 'A hollow, woody tone.'], saw: ['Saw', 'A bright, buzzy tone.'], sub: ['Sub', 'A low tone underneath, for weight.'], noise: ['Noise', 'Hiss. Good for breath, wind and percussion.'],
+  pw: ['Pulse width', 'Thins out the square tone, from hollow to nasal.'], lfoP: ['LFO pitch', 'How much the LFO wobbles the pitch. A little is vibrato.'], fine: ['Fine tune', 'Nudges the tuning up or down slightly.', 128], bendP: ['Bend', 'How far the pitch bend moves the note.'],
+  cut: ['Cutoff', 'How much brightness gets through. Lower is darker.'], res: ['Resonance', 'Emphasises the sound right at the cutoff, for a squelchy edge.'], env: ['Envelope', 'How far each note opens the filter as it plays.'],
+  lfoF: ['LFO amount', 'How much the LFO moves the cutoff.'], key: ['Keytracking', 'Opens the filter more for higher notes.'], bendF: ['Bend', 'How far the pitch bend moves the cutoff.'],
+  a: ['Attack', 'How long a note takes to reach full volume.'], d: ['Decay', 'How quickly it falls to the sustain level.'], s: ['Sustain', 'The level it holds while the note is down.'], r: ['Release', 'How long it fades after you let go.'],
+  rate: ['Rate', 'How fast the LFO repeats.'], depth: ['Depth', 'How strong the LFO’s movement is.'],
+  rl: ['Reverb', 'How much reverb you hear.'], rt: ['Reverb time', 'How long the reverb lasts.'], dl: ['Delay', 'How loud the echoes are.'], dt: ['Delay time', 'The gap between echoes.'],
+  mod: ['Mod wheel', 'Adds movement by hand, usually vibrato.'], exp: ['Pedal', 'Volume from an expression pedal.'], glide: ['Glide', 'How slowly one note slides into the next.'], pan: ['Pan', 'Moves the sound left or right.', 128], trans: ['Transpose', 'Shifts every note up or down, in semitones.', 12, 24],
+  dm: ['Multiply', 'Repeats the drawn wave faster, for a harsher tone.'], cc: ['Comb', 'Cuts slices out of the wave.'], co: ['Overtone', 'Adds overtones to the chopped steps.'],
+  c2: ['Voice 2', 'How far the second note sits from the one you play.', 12, 24], c3: ['Voice 3', 'How far the third note sits from the one you play.', 12, 24], c4: ['Voice 4', 'How far the fourth note sits from the one you play.', 12, 24]
+};
+const W = ['M1 12L13 2V12L25 2V12', 'M1 2L13 12V2L25 12V2', 'M1 12L7 2L13 12L19 2L25 12', 'M1 12V2H9V12H17V2H25V12', 'M1 8H5V3H10V11H15V5H20V9H25', 'M1 7L4 3L6 11L9 2L11 9L14 5L16 12L19 3L22 10L25 6'];
+const WN = ['rising saw', 'falling saw', 'triangle', 'square', 'random steps', 'noise'];
+const G = {
+  range: ['Range', ["64'", "32'", "16'", "8'", "4'", "2'"], 'Which octave the tone plays in. A smaller number is higher.'], nm: ['Noise type', ['Pink', 'White'], 'Pink is softer, white is brighter.'], pwm: ['Width from', ['Envelope', 'Manual', 'LFO'], 'What moves the pulse width.'], subT: ['Sub octave', ['−2 thin', '−2', '−1'], 'How far below the main tone the sub sits.'],
+  amp: ['Volume by', ['Gate', 'Envelope'], 'Gate is simply on or off. Envelope follows the shape above.'], trg: ['Restart on', ['LFO', 'Gate', 'Gate + key'], 'What starts the envelope again.'],
+  wave: ['Shape', W, 'The pattern the LFO follows.'], spd: ['Speed', ['Normal', 'Fast'], 'Fast reaches into buzzing, audible territory.'], syn: ['Sync', ['Off', 'On'], 'Locks the LFO to the tempo.'], trig: ['Key trigger', ['Off', 'On'], 'Starts the LFO again on every note.'],
+  cho: ['Chorus', ['Off', '1', '2', '3', '4'], 'Thickens the sound, as if several were playing.'], port: ['Glide mode', ['Off', 'Auto', 'On'], 'Auto glides only when notes overlap.'], poly: ['Voices', ['Mono', 'Unison', 'Poly', 'Chord'], 'Mono plays one note, Unison stacks them, Poly plays several, Chord plays a chord from one key.'], hold: ['Hold', ['Off', 'On'], 'Keeps notes sounding after you let go.'], draw: ['Drawn wave', ['Off', 'Step', 'Slope'], 'Replaces the tone with one you draw.']
+};
+const B = { sq: 40, saw: 190, sub: 96, noise: 10, pw: 60, lfoP: 8, fine: 128, bendP: 40, cut: 140, res: 170, env: 128, lfoF: 24, key: 100, bendF: 0, a: 6, d: 118, s: 66, r: 126, rate: 96, depth: 60, rl: 90, rt: 130, dl: 70, dt: 150, mod: null, exp: null, glide: 0, pan: 128, trans: 12, dm: 0, cc: 0, co: 0, c2: 16, c3: 19, c4: 24, range: 3, nm: 0, pwm: 1, subT: 2, amp: 1, trg: 1, wave: 2, spd: 0, syn: 1, trig: 0, cho: 1, port: 0, poly: 2, hold: null, draw: 0 };
+const P = [['Wide saw', { saw: 240, sub: 180, sq: 0, cut: 104, res: 90, a: 92, d: 180, s: 160, r: 208, range: 2, cho: 3, wave: 3 }], ['Little bell', { saw: 20, sq: 120, pw: 180, sub: 30, cut: 224, res: 215, a: 0, d: 168, s: 10, r: 190, range: 4 }], ['Glass pluck', {}], ['Thin line', { saw: 40, sq: 208, sub: 0, cut: 196, res: 60, a: 44, d: 140, s: 192, r: 60, poly: 0, port: 1, glide: 80, wave: 0 }], ['Stacked', { poly: 3, saw: 160, sq: 90, a: 30, s: 180, cho: 2 }]];
+const polar = (t) => { const a = (135 + 270 * t) * Math.PI / 180; return [Math.cos(a), Math.sin(a)]; };
+const arc = (f, t) => { if (Math.abs(t - f) < 0.004) return 'M0 0'; const [x, y] = polar(Math.min(f, t)), [p, q] = polar(Math.max(f, t)); return `M${30 + 26 * x} ${30 + 26 * y}A26 26 0 ${Math.abs(t - f) > 2 / 3 ? 1 : 0} 1 ${30 + 26 * p} ${30 + 26 * q}`; };
+const TRACK = arc(0, 1);
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { n: 2, mirror: true, v: this.saved(2), edits: {}, past: [], next: [], tip: null, t: 0, playing: false }; }
+  componentDidMount() { this.timer = setInterval(() => { if (this.state.playing) this.setState((s) => ({ t: (s.t + 0.025) % 1 })); }, 50); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  preset(n) { return P[n % P.length]; }
+  saved(n) { return { ...B, ...this.preset(n)[1] }; }
+  blank() { return Object.fromEntries(Object.keys(B).map((k) => [k, null])); }
+  put(k, x) { const s = this.state, v = { ...s.v, [k]: x }, again = this.lk === k && Date.now() - this.lt < 700; this.lk = k; this.lt = Date.now(); this.setState({ v, edits: { ...s.edits, [s.n]: v }, past: again ? s.past : [...s.past, s.v], next: [], tip: k }); }
+  load(n) { const s = this.state; this.lk = null; this.setState({ n, v: s.edits[n] || (s.mirror ? this.saved(n) : this.blank()), past: [], next: [], tip: null }); }
+  say(k, v) { if (v === null || v === undefined) return '?'; const c = K[k][2]; if (!c) return String(v); const d = v - c; return d > 0 ? '+' + d : d < 0 ? '−' + -d : '0'; }
+  wavePath(v) { const a = (v.saw ?? 0) / 255, b = (v.sq ?? 0) / 255, c = (v.sub ?? 0) / 255, m = Math.max(0.6, a + b + c), len = [280, 190, 140, 93, 70, 47][v.range ?? 3], duty = 0.5 + (v.pw ?? 0) / 255 * 0.42; let d = ''; for (let x = 4; x <= 296; x += 1.5) { const p = (x / len) % 1, q = (x / (len * 2)) % 1; d += (d ? 'L' : 'M') + x + ' ' + (50 - (a * (1 - 2 * p) + b * (p < duty ? 1 : -1) + c * (q < 0.5 ? 1 : -1)) / m * 44).toFixed(1); } return d; }
+  filterY(x, v) { const fc = 30 + (v.cut ?? 128) / 255 * 235, k = (x - fc) / 18; return Math.min(98, 50 + (k > 0 ? k * 14 : 0) - (v.res ?? 0) / 255 * 44 * Math.exp(-k * k * 1.3)); }
+  filterPath(v) { let d = 'M3 97'; for (let x = 3; x <= 297; x += 3) d += 'L' + x + ' ' + this.filterY(x, v).toFixed(1); return d + 'L297 97Z'; }
+  envPts(v) { const w = (n) => 4 + (n ?? 60) / 255 * 76, a = 4 + w(v.a), b = a + w(v.d), h = b + 46, y = 97 - (v.s ?? 128) / 255 * 90; return [[4, 97], [a, 6], [b, y], [h, y], [h + w(v.r), 97]]; }
+  lfoY(p, w) { return [1 - 2 * p, 2 * p - 1, p < 0.5 ? 1 - 4 * p : 4 * p - 3, p < 0.5 ? -1 : 1, [0.1, -0.7, 0.6, -0.3][Math.floor(p * 4)], Math.sin(p * 91) * Math.cos(p * 37)][w ?? 2]; }
+  renderVals() {
+    const s = this.state, v = s.v, pale = '#FFEFB4', yel = '#FFD84D';
+    const knobs = (ks, tag) => ks.map((k) => { const [name, , c, max = 255] = K[k], x = v[k], known = x !== null, t = known ? x / max : 0, [px, py] = polar(t); return { name, aria: tag + name, max, value: x ?? c ?? 0, shown: known ? this.say(k, x) : '', track: TRACK, arc: known ? arc(c ? c / max : 0, t) : 'M0 0', disc: known ? INK : 'transparent', dash: known ? 'none' : '4 4', q: known ? '' : '?', x1: 30 + 7 * px, y1: 30 + 7 * py, x2: 30 + 14 * px, y2: 30 + 14 * py, lw: known ? 3.5 : 0, set: (e) => this.put(k, Number(e.target.value)), tip: () => this.setState({ tip: k }) }; });
+    const picks = (ks) => ks.map((k) => { const [name, opts] = G[k]; return { name, edge: v[k] === null ? 'dashed' : 'solid', opts: opts.map((o, i) => { const on = v[k] === i, ic = opts === W; return { label: ic ? '' : o, icon: ic ? o : '', aria: name + ': ' + (ic ? WN[i] : o), on, bg: on ? INK : 'transparent', fg: on ? '#FFFFFF' : INK, pick: () => this.put(k, i) }; }) }; });
+    const card = (name, note, ks, n, gs, o = {}) => ({ name, note, n, knobs: knobs(ks, name + ' '), picks: picks(gs), bg: yel, hasPic: false, path: 'M0 0', fill: 'none', dx: 0, dy: 0, rx: 0, ry: 0, picDim: 1, dim: 1, alt: '', ...o });
+    const unk = (ks) => ks.some((k) => v[k] === null) ? 0.3 : 1;
+    const fc = 30 + (v.cut ?? 128) / 255 * 235, e = this.envPts(v), ed = `M4 97L${e[1][0]} 6Q${e[1][0] + (e[2][0] - e[1][0]) * 0.25} ${e[2][1]} ${e[2][0]} ${e[2][1]}L${e[3][0]} ${e[3][1]}Q${e[3][0] + (e[4][0] - e[3][0]) * 0.25} 97 ${e[4][0]} 97Z`;
+    const ex = 4 + s.t * (e[4][0] - 4); let ey = 97;
+    for (let i = 0; i < 4; i++) { const [p, q] = [e[i], e[i + 1]]; if (ex >= p[0] && ex <= q[0]) ey = p[1] + (q[1] - p[1]) * (ex - p[0]) / Math.max(1, q[0] - p[0]); }
+    const cyc = 1 + Math.round((v.rate ?? 96) / 255 * 7); let ld = '';
+    for (let x = 4; x <= 296; x += 1.5) ld += (ld ? 'L' : 'M') + x + ' ' + (50 + this.lfoY(((x - 4) / 292 * cyc) % 1, v.wave) * 38).toFixed(1);
+    const dot = s.playing ? { rx: 6, ry: 5 } : {}, tip = s.tip, isK = tip && K[tip];
+    const open = s.mirror ? 'Turn a knob here and the S-1 follows. Turn one on the S-1 and it moves here.' : 'Everything starts unknown. Each ? fills in when you move that control, here or on the S-1.';
+    const restore = () => { const left = { ...s.edits }; delete left[s.n]; this.setState({ v: s.mirror ? this.saved(s.n) : this.blank(), edits: left, past: [...s.past, s.v], next: [], tip: null }); };
+    const scratch = () => { const z = { ...B, sq: 0, saw: 255, sub: 0, noise: 0, cut: 255, res: 0, env: 0, a: 0, d: 0, s: 255, r: 0, rl: 0, dl: 0, cho: 0 }; this.setState({ v: z, edits: { ...s.edits, [s.n]: z }, past: [...s.past, s.v], next: [], tip: null }); };
+    return {
+      slot: (Math.floor(s.n / 16) + 1) + '-' + (s.n % 16 + 1), title: s.mirror ? this.preset(s.n)[0] : '', source: s.mirror ? 'Sound from your backup of December 12' : 'Backup not in use',
+      mirror: s.mirror, mirrorLabel: s.mirror ? 'Following patterns' : 'Follow patterns', mirrorBg: s.mirror ? yel : 'transparent', mirrorFg: s.mirror ? INK : '#F6F3F8', mirrorLine: s.mirror ? yel : '#57525F',
+      flip: () => this.setState({ mirror: !s.mirror, v: s.mirror ? this.blank() : this.saved(s.n), edits: {}, past: [], next: [], tip: null }),
+      noUndo: !s.past.length, noRedo: !s.next.length,
+      undo: () => { this.lk = null; this.setState({ v: s.past[s.past.length - 1], past: s.past.slice(0, -1), next: [s.v, ...s.next] }); },
+      redo: () => { this.lk = null; this.setState({ v: s.next[0], next: s.next.slice(1), past: [...s.past, s.v] }); },
+      panic: () => this.setState({ playing: false, t: 0 }), playLabel: s.playing ? 'Stop' : 'Play', toggle: () => this.setState({ playing: !s.playing, t: 0 }),
+      tipName: tip ? (isK ? K[tip][0] + ' ' + this.say(tip, v[tip]) : G[tip][0]) : s.mirror ? 'In step with the S-1' : 'Listening to the S-1', tipText: tip ? (isK ? K[tip][1] : G[tip][2]) : open,
+      cols: [
+        { cards: [card('Oscillator', 'The raw tone', ['sq', 'saw', 'sub', 'noise', 'pw', 'lfoP', 'fine', 'bendP'], 4, ['range', 'nm', 'pwm', 'subT'], { hasPic: true, alt: 'Waveform', path: this.wavePath(v), picDim: unk(['sq', 'saw', 'sub']) }), card('Draw and chop', 'Make your own wave', ['dm', 'cc', 'co'], 3, ['draw'], { bg: pale }), card('Chord', v.poly === 3 ? 'Semitones from the key you play' : 'Set Voices to Chord to use this', ['c2', 'c3', 'c4'], 3, [], { bg: pale, dim: v.poly === 3 ? 1 : 0.4 })] },
+        { cards: [card('Filter', 'Shapes the brightness', ['cut', 'res', 'env', 'lfoF', 'key', 'bendF'], 3, [], { hasPic: true, alt: 'Filter curve', path: this.filterPath(v), fill: 'rgba(23,21,28,0.16)', dx: fc, dy: this.filterY(fc, v), rx: 6, ry: 5, picDim: unk(['cut', 'res']) }), card('LFO', 'Slow, repeating movement', ['rate', 'depth'], 2, ['wave', 'spd', 'syn', 'trig'], { hasPic: true, alt: 'LFO shape', path: ld, picDim: unk(['rate', 'wave']), dx: 4 + s.t * 292, dy: 50 + this.lfoY((s.t * cyc) % 1, v.wave) * 38, ...dot })] },
+        { cards: [card('Envelope', 'Shapes each note', ['a', 'd', 's', 'r'], 4, ['amp', 'trg'], { hasPic: true, alt: 'Envelope shape', path: ed, fill: 'rgba(23,21,28,0.16)', picDim: unk(['a', 'd', 's', 'r']), dx: ex, dy: ey, ...dot }), card('Effects', 'Space around the sound', ['rl', 'rt', 'dl', 'dt'], 4, ['cho'], { bg: pale }), card('Voice', 'How notes are played', ['mod', 'exp', 'glide', 'pan', 'trans'], 5, ['port', 'poly', 'hold'], { bg: pale })] }
+      ],
+      actions: [{ label: 'Start from scratch', off: false, go: scratch }, { label: 'Back to saved', off: !s.edits[s.n], go: restore }, { label: 'Save preset', off: false, go: () => {} }, { label: 'Load preset', off: false, go: () => {} }],
+      banks: [0, 1, 2, 3].map((b) => ({ name: 'Bank ' + (b + 1), pads: Array.from({ length: 16 }, (_, i) => { const n = b * 16 + i, on = n === s.n; return { label: i + 1, on, aria: 'Pattern ' + (b + 1) + '-' + (i + 1) + (s.edits[n] ? ', unsaved changes' : ''), bg: on ? yel : '#45404E', fg: on ? INK : '#F6F3F8', dot: s.edits[n] ? (on ? INK : yel) : 'transparent', pick: () => this.load(n) }; }) })),
+      chop: [1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 0].map((b) => ({ bg: b ? yel : '#45404E' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+{
+ "source": "Roland J-6 Owner's Manual v1.02, Phrase List p.34",
+ "legend": {
+  "o": "16th note",
+  "_": "16th rest",
+  "o~": "8th note",
+  "o~~": "dotted 8th note"
+ },
+ "notes": [
+  "Each variation is 1-12 on the VARIATION knob.",
+  "Beat styles (3-5) play the chord on the rhythm shown. The manual only gives the rhythm, so how the chord is voiced there is not stated.",
+  "Style 5 variations 7-12 are 3-step patterns; my reading is that they cycle against the 4-step beat, which is what \"syncopation\" means here (inferred).",
+  "The manual does not explain how \"1\" and \"2\" arp variants differ (e.g. Up 1 vs Up 2).",
+  "Styles 6-9 have 12 variations each, but the manual only names the style, not each variation."
+ ],
+ "styles": [
+  {
+   "style": 1,
+   "category": "Arp",
+   "name": "8ths",
+   "variations": [
+    "up 1",
+    "up/down 1",
+    "down 1",
+    "down 2",
+    "up/down 2",
+    "up 2",
+    "up 1 (triplet)",
+    "up/down 1 (triplet)",
+    "down 1 (triplet)",
+    "down 2 (triplet)",
+    "up/down 2 (triplet)",
+    "up 2 (triplet)"
+   ]
+  },
+  {
+   "style": 2,
+   "category": "Arp",
+   "name": "16ths",
+   "variations": [
+    "up 1",
+    "up/down 1",
+    "down 1",
+    "down 2",
+    "up/down 2",
+    "up 2",
+    "up 1 (triplet)",
+    "up/down 1 (triplet)",
+    "down 1 (triplet)",
+    "down 2 (triplet)",
+    "up/down 2 (triplet)",
+    "up 2 (triplet)"
+   ]
+  },
+  {
+   "style": 3,
+   "category": "Beat",
+   "name": "length",
+   "variations": [
+    "double whole note",
+    "whole note",
+    "half note",
+    "quarter note",
+    "eighth note",
+    "sixteenth note",
+    "double whole note triplet",
+    "whole note triplet",
+    "half note triplet",
+    "quarter note triplet",
+    "eighth note triplet",
+    "sixteenth note triplet"
+   ]
+  },
+  {
+   "style": 4,
+   "category": "Beat",
+   "name": "pattern",
+   "variations": [
+    "'o___' (16th)",
+    "'_o__' (16th)",
+    "'__o_' (16th)",
+    "'___o' (16th)",
+    "'o~o_' (8th + 16th)",
+    "'o_o~' (16th + 8th)",
+    "'o~~o' (dotted 8th + 16th)",
+    "'_o~o' (8th + 16th)",
+    "'ooo_' (16th)",
+    "'oo_o' (16th)",
+    "'o_oo' (16th)",
+    "'_ooo' (16th)"
+   ]
+  },
+  {
+   "style": 5,
+   "category": "Beat",
+   "name": "pattern",
+   "variations": [
+    "'oo__' (16th)",
+    "'o_o_' (16th)",
+    "'o__o' (16th)",
+    "'_oo_' (16th)",
+    "'_o_o' (16th)",
+    "'__oo' (16th)",
+    "'o__' (16th, syncopated)",
+    "'_o_' (16th, syncopated)",
+    "'__o' (16th, syncopated)",
+    "'oo_' (16th, syncopated)",
+    "'o_o' (16th, syncopated)",
+    "'_oo' (16th, syncopated)"
+   ]
+  },
+  {
+   "style": 6,
+   "category": "Phrased",
+   "name": "chords (simple)",
+   "variations": null
+  },
+  {
+   "style": 7,
+   "category": "Phrased",
+   "name": "chords (rhythmic)",
+   "variations": null
+  },
+  {
+   "style": 8,
+   "category": "Phrased",
+   "name": "chords (strummed, simple)",
+   "variations": null
+  },
+  {
+   "style": 9,
+   "category": "Phrased",
+   "name": "chords (strummed, rhythmic)",
+   "variations": null
+  }
+ ]
+}

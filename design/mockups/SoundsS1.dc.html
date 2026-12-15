@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>S-1 sounds and lines</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#17151C}
+a{color:#F6F3F8}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:#17151C}
+.dark input[type=range]{accent-color:#FFD84D}
+</style>
+</helmet>
+<div style="min-height: 1130px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: #17151C; color: #F6F3F8; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.35">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<a href="Main.dc.html" aria-label="Back to Jam" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; background: #2A2730; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#F6F3F8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8L8 14"></path></svg>Jam</a>
+<h1 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 700">S-1 · {{ title }}</h1>
+<nav aria-label="S-1 screens" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 26px; background: #2A2730"><a href="SoundsS1.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #FFD84D; color: #17151C; font-weight: 600; text-decoration: none">Sounds</a><a href="LiveS1.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 600; text-decoration: none">Live controls</a><a href="InspectorS1.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 600; text-decoration: none">Full patch</a></nav>
+<div style="flex: 1 1 0; min-width: 0"></div>
+<button type="button" aria-pressed="{{ beat }}" onClick="{{ flipBeat }}" style="min-height: 44px; padding: 0 16px; border: 1.5px solid {{ beatLine }}; border-radius: 22px; background: {{ beatBg }}; color: {{ beatFg }}; font-weight: 600">{{ beatLabel }}</button>
+<button type="button" onClick="{{ toggle }}" style="width: 130px; min-height: 56px; border: 0; border-radius: 28px; background: #F6F3F8; color: #17151C; font-size: 18px; font-weight: 700">{{ playLabel }}</button>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 20px; background: #FFD84D; color: #17151C">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px"><h2 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 700">Pick a sound</h2><span style="font-weight: 500">Tap one to hear it. Turn your volume down a little first.</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 8px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="6">
+<div role="group" aria-label="{{ g.name }}" style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 18px; font-weight: 700">{{ g.name }}</h3><sc-for list="{{ g.items }}" as="p" hint-placeholder-count="4"><button type="button" aria-pressed="{{ p.on }}" onClick="{{ p.pick }}" style="min-height: 52px; padding: 6px 14px; border: 2px solid #17151C; border-radius: 14px; background: {{ p.bg }}; color: {{ p.fg }}; text-align: left; font-size: 16px; font-weight: 700">{{ p.name }}</button></sc-for></div>
+</sc-for>
+</div>
+</main>
+
+<div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 12px">
+<section aria-label="Line" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border-radius: 20px; background: #FFEFB4; color: #17151C">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px"><h2 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 700">{{ lineName }} in {{ keyName }}</h2><span style="font-weight: 500">Tap the grid to change notes. Every row fits the key.</span></div>
+<div style="overflow-x: auto"><div style="min-width: 660px; padding: 4px; display: flex; flex-direction: column; gap: 3px">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="15">
+<div style="display: grid; grid-template-columns: 44px repeat(16, minmax(0, 1fr)); gap: 4px; align-items: center"><span style="font-size: 13px; line-height: 1; font-weight: {{ r.weight }}">{{ r.name }}</span><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="16"><button type="button" aria-label="{{ c.aria }}" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="height: 37px; padding: 0; border: 0; border-radius: 8px; background: {{ c.bg }}"></button></sc-for></div>
+</sc-for>
+</div></div>
+</section>
+
+<aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px">
+<section style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-radius: 20px; background: #F6F3F8; color: #17151C">
+<h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 700">Why it sounds like that</h2>
+<p style="margin: 4px 0 8px">{{ why }}</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px">
+<sc-for list="{{ tweaks }}" as="w" hint-placeholder-count="4"><div><label for="{{ w.id }}" style="font-weight: 600">{{ w.name }}</label><input id="{{ w.id }}" type="range" min="0" max="255" value="{{ w.v }}" onChange="{{ w.set }}"></div></sc-for>
+</div>
+</section>
+<section class="dark" style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border-radius: 20px; background: #2A2730">
+<h2 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 700">Make me a line</h2>
+<div role="group" aria-label="Kind of line" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ kinds }}" as="k" hint-placeholder-count="6"><button type="button" aria-pressed="{{ k.on }}" onClick="{{ k.pick }}" style="min-height: 44px; border: 0; border-radius: 12px; background: {{ k.bg }}; color: {{ k.fg }}; font-weight: 600">{{ k.name }}</button></sc-for></div>
+<div role="group" aria-label="Key" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ keys }}" as="k" hint-placeholder-count="4"><button type="button" aria-pressed="{{ k.on }}" onClick="{{ k.pick }}" style="min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: {{ k.bg }}; color: {{ k.fg }}; font-weight: 600">{{ k.name }}</button></sc-for></div>
+<div><label for="busy" style="font-weight: 600">How busy</label><input id="busy" type="range" min="0" max="100" value="{{ busy }}" onChange="{{ setBusy }}"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px"><button type="button" onClick="{{ fresh }}" style="min-height: 52px; border: 0; border-radius: 26px; background: #FFD84D; color: #17151C; font-size: 16px; font-weight: 700">New line</button><button type="button" onClick="{{ vary }}" style="min-height: 52px; border: 2px solid #F6F3F8; border-radius: 26px; background: transparent; color: #F6F3F8; font-size: 16px; font-weight: 700">Change a little</button></div>
+</section>
+</aside>
+</div>
+<div style="color: #B9B4C2; font-size: 13px">{{ foot }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1130}}'>
+const INK = '#17151C', YEL = '#FFD84D';
+const Z = { saw: 0, sq: 0, sub: 0, noise: 0, pw: 0, cut: 160, res: 40, env: 0, key: 110, a: 0, d: 120, s: 160, r: 60, lfoP: 0, lfoF: 0, rate: 110, poly: 'poly', cho: 0, dl: 0, dt: 150, rl: 40, rt: 110, glide: 0, oct: 0, vol: 1 };
+const G = [
+  ['Pluck', [
+    ['Glass pluck', { saw: 80, sq: 130, pw: 90, cut: 112, res: 150, env: 140, d: 96, s: 0, r: 120, dl: 80, rl: 120, rt: 160, oct: 1 , vol: 2.35}, 'It starts instantly and fades straight away. A burst of brightness at the front, plus some echo, gives it the glassy ping.'],
+    ['Nylon', { saw: 150, sub: 60, cut: 92, res: 40, env: 110, d: 110, s: 0, r: 70, rl: 80 , vol: 2.88}, 'The bright edge dies faster than the note itself, much like a plucked string.'],
+    ['Marimba', { sq: 40, sub: 200, cut: 96, res: 20, env: 70, d: 92, s: 0, r: 80, rl: 90, oct: 1 , vol: 1.56}, 'Mostly a low, rounded tone with almost no sustain, so each hit is a soft knock.'],
+    ['Ping', { sq: 160, pw: 200, cut: 100, res: 215, env: 120, d: 84, s: 0, r: 100, dl: 130, dt: 170, oct: 1 , vol: 3.45}, 'High resonance makes the filter ring like a struck glass. The echo does the rest.']]],
+  ['Bass', [
+    ['Round bass', { sub: 190, sq: 80, cut: 84, res: 20, env: 50, d: 120, s: 130, r: 40, rl: 0, oct: -2 , vol: 1.32}, 'A strong sub with the brightness turned down. It fills the low end and stays out of the way.'],
+    ['Rubber', { saw: 170, sub: 120, cut: 70, res: 130, env: 120, d: 92, s: 40, r: 40, rl: 0, oct: -2 , vol: 2.39}, 'The filter opens and shuts quickly on each note, which gives it the bounce.'],
+    ['Acid', { saw: 230, cut: 72, res: 212, env: 130, d: 88, s: 10, r: 24, rl: 0, dl: 40, poly: 'mono', glide: 60, oct: -2 , vol: 3.03}, 'One saw wave, lots of resonance, and a filter that snaps shut. Glide between notes makes it squelch.'],
+    ['Deep sub', { sub: 240, cut: 70, res: 0, env: 10, a: 20, d: 140, s: 220, r: 60, rl: 0, oct: -2 , vol: 1.16}, 'Almost a pure low tone. You feel it more than hear it, so try headphones.']]],
+  ['Lead', [
+    ['Thin line', { sq: 210, pw: 170, cut: 196, res: 60, env: 20, a: 16, d: 140, s: 190, r: 60, lfoP: 14, dl: 70, rl: 70, oct: 1, poly: 'mono', glide: 70 , vol: 2.09}, 'A narrow square wave sounds nasal and cuts through. A little vibrato keeps it alive.'],
+    ['Wide saw', { saw: 220, sub: 60, cut: 170, res: 40, env: 50, a: 10, d: 140, s: 180, r: 90, poly: 'unison', cho: 2, rl: 80 , vol: 1.42}, 'Several slightly out-of-tune copies play together, so it spreads out.'],
+    ['Whistle', { sub: 180, noise: 14, cut: 150, res: 120, a: 50, d: 140, s: 210, r: 80, lfoP: 26, rate: 130, rl: 130, oct: 2, poly: 'mono', glide: 110 , vol: 1.66}, 'A plain tone with a slow start, a touch of breath and gentle vibrato.'],
+    ['Big square', { sq: 230, sub: 80, cut: 186, res: 30, env: 40, a: 4, d: 130, s: 180, r: 50, cho: 1, rl: 60, dl: 60 , vol: 1.03}, 'A full square wave is hollow and bold, like an old video game.']]],
+  ['Pad', [
+    ['Slow morning', { saw: 160, sub: 90, cut: 112, res: 20, env: 40, a: 140, d: 180, s: 200, r: 180, cho: 3, rl: 170, rt: 200 , vol: 2.14}, 'Each note swells in slowly and lingers after it ends, so they blur together.'],
+    ['Warm strings', { saw: 200, cut: 130, res: 10, env: 20, a: 110, d: 170, s: 210, r: 150, poly: 'unison', cho: 3, rl: 130, rt: 170, lfoP: 8 , vol: 2.5}, 'Detuned saws with the top rolled off. The slow start sounds like a bow.'],
+    ['Airlock', { noise: 60, sq: 120, pw: 120, cut: 120, res: 110, a: 150, d: 180, s: 190, r: 190, lfoF: 90, rate: 50, cho: 2, rl: 180, rt: 210 , vol: 3.05}, 'A slow LFO opens and closes the filter, so it seems to breathe.'],
+    ['Soft choir', { sq: 90, saw: 60, noise: 16, pw: 60, cut: 118, res: 130, a: 120, d: 170, s: 210, r: 160, lfoP: 14, cho: 3, rl: 180, rt: 190, oct: 1 , vol: 1.68}, 'A bump of resonance in the middle hints at a vowel, and the reverb blurs the edges.']]],
+  ['Keys', [
+    ['Tine keys', { sq: 70, sub: 150, pw: 40, cut: 120, res: 70, env: 80, d: 140, s: 40, r: 110, cho: 2, rl: 90 , vol: 1.31}, 'A bright start over a soft body, with chorus for the gentle wobble.'],
+    ['Toy organ', { sq: 150, sub: 130, cut: 176, res: 10, a: 2, d: 100, s: 255, r: 24, cho: 1, rl: 60 , vol: 1.24}, 'It switches on, holds steady and switches off. Nothing changes while you hold it.'],
+    ['Stacked', { saw: 170, sub: 60, cut: 120, res: 60, env: 70, d: 130, s: 110, r: 90, poly: 'chord', rl: 100, dl: 50 , vol: 0.93}, 'One key plays four notes at once. Moving a single finger moves the whole chord.'],
+    ['Clav', { sq: 200, pw: 150, cut: 126, res: 120, env: 90, d: 88, s: 20, r: 20, rl: 30 , vol: 3.19}, 'A narrow square with a hard, short attack. It suits busy rhythms.']]],
+  ['Effects', [
+    ['Wind', { noise: 220, cut: 110, res: 170, a: 150, d: 180, s: 220, r: 180, lfoF: 130, rate: 40, rl: 170, rt: 210 , vol: 6.08}, 'Only hiss, with the filter sweeping slowly across it.'],
+    ['Laser', { saw: 160, cut: 120, res: 190, env: 200, d: 80, s: 0, r: 60, dl: 120, dt: 120, lfoP: 120, rate: 190, oct: 1 , vol: 5.19}, 'The filter drops fast from very bright to dark while the LFO shakes the pitch.'],
+    ['Snap', { noise: 200, sub: 120, cut: 150, res: 60, env: 110, d: 66, s: 0, r: 40, rl: 60 , vol: 3.36}, 'Hiss with a very short fade. Use it as extra percussion.'],
+    ['Far signal', { sq: 120, pw: 180, cut: 140, res: 200, lfoF: 170, rate: 170, a: 30, d: 150, s: 120, r: 130, dl: 160, dt: 190, rl: 160, oct: 1 , vol: 1.8}, 'A fast LFO on the filter makes it chatter, and the echoes push it into the distance.']]]
+];
+const ALL = G.flatMap(([g, l]) => l.map(([name, p, why]) => ({ g, name, p: { ...Z, ...p }, why })));
+const KEYS = { 'A minor': [57, [0, 2, 3, 5, 7, 8, 10]], 'C major': [60, [0, 2, 4, 5, 7, 9, 11]], 'D minor': [62, [0, 2, 3, 5, 7, 8, 10]], 'E minor': [52, [0, 2, 3, 5, 7, 8, 10]] };
+const KINDS = ['Arpeggio', 'Bass line', 'Melody', 'Acid line', 'Riff', 'Long notes'];
+const NN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const rng = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const makeLine = (kind, busy, seed) => {
+  const r = rng(seed * 7919 + KINDS.indexOf(kind) * 101), b = busy / 100, out = Array(16).fill(null), pick = (a) => a[Math.floor(r() * a.length)], clamp = (d) => Math.max(0, Math.min(14, d));
+  const n = (d, l, v = 0.75) => ({ d: clamp(d), l, v });
+  if (kind === 'Arpeggio') { const roots = pick([[0, 5, 2, 6], [0, 3, 5, 4], [0, 2, 3, 4]]), o = pick([[0, 2, 4, 7], [7, 4, 2, 0], [0, 4, 2, 7], [0, 2, 4, 2]]); for (let i = 0; i < 16; i++) if (b > 0.45 || i % 2 === 0 || r() < b) out[i] = n(roots[i >> 2] + o[i % 4], 0.8, i % 4 ? 0.65 : 0.9); }
+  else if (kind === 'Bass line') { const roots = pick([[0, 0, 3, 4], [0, 5, 3, 4], [0, 0, 5, 6]]); for (let i = 0; i < 16; i++) { const on = i % 4 === 0 ? 1 : i % 2 === 0 ? 0.25 + b * 0.6 : b * 0.4; if (r() < on) out[i] = n(roots[i >> 2] + (i % 4 && r() < 0.35 ? pick([7, 4, 2]) : 0), i % 4 ? 0.7 : 1.4, i % 4 ? 0.65 : 0.95); } }
+  else if (kind === 'Acid line') { let d = 0; for (let i = 0; i < 16; i++) if (i === 0 || r() < 0.4 + b * 0.5) { d = r() < 0.5 ? 0 : pick([0, 2, 3, 4, 6, 7, 9]); out[i] = n(d, r() < 0.25 ? 1.15 : 0.5, r() < 0.3 ? 1 : 0.6); } }
+  else if (kind === 'Riff') { const m = Array.from({ length: 4 }, (_, i) => i === 0 || r() < 0.35 + b * 0.5 ? pick([0, 2, 4, 5, 7]) : null), end = pick([4, 6, 8, 9]); for (let i = 0; i < 16; i++) { const x = m[i % 4]; if (x !== null) out[i] = n(i > 12 ? end - (i - 13) : x + (i >= 8 && i < 12 ? 2 : 0), 0.85, i % 4 ? 0.7 : 0.9); } }
+  else if (kind === 'Long notes') { const c = b > 0.6 ? 4 : b > 0.25 ? 3 : 2, at = c === 4 ? [0, 4, 8, 12] : c === 3 ? [0, 6, 10] : [0, 8], ds = pick([[4, 2, 5, 3], [7, 6, 4, 5], [2, 4, 3, 1]]); at.forEach((t, i) => { out[t] = n(ds[i], (at[i + 1] ?? 16) - t - 0.2, 0.8); }); }
+  else { let d = pick([4, 7, 9]); for (let i = 0; i < 15; i++) { const on = i % 4 === 0 ? 0.9 : i % 2 === 0 ? 0.3 + b * 0.5 : b * 0.35; if (r() < on) { d = clamp(d + pick([-2, -1, -1, 0, 1, 1, 2, 3, -3])); out[i] = n(d, 0.9, i % 4 ? 0.7 : 0.9); } } const last = out.map((x, i) => x ? i : -1).filter((i) => i > 0).pop(); if (last) out[last] = n(r() < 0.6 ? 7 : 4, 1.8, 0.85); out.forEach((x, i) => { if (x) { let k = i + 1; while (k < 16 && !out[k]) k++; x.l = Math.min(k - i, 4) * 0.9; } }); }
+  return out;
+};
+const ms = (v, top, curve) => 0.003 + Math.pow(v / 255, curve) * top;
+const waves = new WeakMap();
+const pulse = (c, pw) => { const duty = 0.5 - pw / 255 * 0.42, k = Math.round(duty * 50); let m = waves.get(c); if (!m) waves.set(c, m = {}); if (!m[k]) { const N = 64, re = new Float32Array(N), im = new Float32Array(N); for (let i = 1; i < N; i++) { re[i] = Math.sin(2 * Math.PI * i * duty) / (i * Math.PI); im[i] = (1 - Math.cos(2 * Math.PI * i * duty)) / (i * Math.PI); } m[k] = c.createPeriodicWave(re, im); } return m[k]; };
+const hiss = (c) => { let m = waves.get(c); if (!m) waves.set(c, m = {}); if (!m.n) { const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0), r = rng(5); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; m.n = b; } return m.n; };
+// The output chain: chorus, echo, reverb, then a limiter so nothing can get painfully loud.
+const makeFx = (c) => {
+  const x = { in: c.createGain(), ch: c.createGain(), dl: c.createGain(), rl: c.createGain(), echo: c.createDelay(1.5), fb: c.createGain(), verb: c.createConvolver(), lim: c.createDynamicsCompressor(), out: c.createGain() };
+  const d1 = c.createDelay(0.1), lfo = c.createOscillator(), dep = c.createGain(); d1.delayTime.value = 0.016; lfo.frequency.value = 0.7; dep.gain.value = 0.004; lfo.connect(dep).connect(d1.delayTime); lfo.start();
+  x.lim.threshold.value = -14; x.lim.ratio.value = 12; x.lim.attack.value = 0.002; x.out.gain.value = 0.55; x.fb.gain.value = 0.38;
+  x.in.connect(x.lim); x.in.connect(x.ch).connect(d1).connect(x.lim); x.in.connect(x.dl).connect(x.echo).connect(x.lim); x.echo.connect(x.fb).connect(x.echo); x.in.connect(x.rl).connect(x.verb).connect(x.lim); x.lim.connect(x.out).connect(c.destination);
+  return x;
+};
+const setFx = (c, x, p) => { const t = c.currentTime; x.ch.gain.setTargetAtTime(p.cho * 0.22, t, 0.02); x.dl.gain.setTargetAtTime(p.dl / 255 * 0.6, t, 0.02); x.echo.delayTime.setTargetAtTime(0.06 + p.dt / 255 * 0.5, t, 0.02); x.rl.gain.setTargetAtTime(p.rl / 255 * 0.8, t, 0.02); const len = 0.5 + p.rt / 255 * 3; if (x.len !== len) { x.len = len; const n = Math.floor(c.sampleRate * len), b = c.createBuffer(2, n, c.sampleRate), r = rng(9); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (r() * 2 - 1) * Math.pow(1 - i / n, 2.6); } x.verb.buffer = b; } };
+const voice = (c, out, p, note, t, len, vel, from) => {
+  const ns = p.poly === 'chord' ? [0, 3, 7, 12] : [0], det = p.poly === 'unison' ? [-11, 0, 11] : [0];
+  const A = Math.min(ms(p.a, 3.5, 2.6), Math.max(0.004, len)), D = 0.02 + ms(p.d, 4, 2.4), S = p.s / 255, R = 0.015 + ms(p.r, 4, 2.4), end = t + len + R * 1.6 + 0.05;
+  const peak = vel * p.vol * 0.24 * Math.min(1, len / ms(p.a, 3.5, 2.6) + 0.25) * (1 - p.res / 255 * 0.35), amp = c.createGain(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+  const hold = len > A ? peak * (S + (1 - S) * Math.exp(-(len - A) / (D / 3))) : peak;
+  amp.gain.setValueAtTime(0, t); amp.gain.linearRampToValueAtTime(peak, t + A); amp.gain.setTargetAtTime(peak * S, t + A, D / 3); amp.gain.setValueAtTime(hold, t + Math.max(len, A + 0.001)); amp.gain.setTargetAtTime(0, t + Math.max(len, A + 0.001), R / 3);
+  const lim = (x) => Math.max(30, Math.min(18000, x)), fc = lim(40 * Math.pow(2, p.cut / 255 * 8.8 + (note - 60) / 12 * p.key / 255)), top = lim(fc * Math.pow(2, p.env / 255 * 6));
+  f1.Q.value = 0; f2.Q.value = p.res / 255 * 21;
+  for (const f of [f1, f2]) { f.type = 'lowpass'; f.frequency.setValueAtTime(p.a > 40 ? fc : top, t); f.frequency.linearRampToValueAtTime(top, t + A); f.frequency.setTargetAtTime(fc + (top - fc) * S, t + A, D / 3); }
+  const lfo = c.createOscillator(), lp = c.createGain(), lf = c.createGain(); lfo.type = 'triangle'; lfo.frequency.value = 0.1 * Math.pow(2, p.rate / 255 * 8); lp.gain.value = p.lfoP / 255 * 220; lf.gain.value = p.lfoF / 255 * 2600; lfo.connect(lp); lfo.connect(lf); lf.connect(f1.detune); lf.connect(f2.detune); lfo.start(t); lfo.stop(end);
+  const add = (type, level, n, d) => { if (!level) return; const o = c.createOscillator(), g = c.createGain(), hz = 440 * Math.pow(2, (n - 69) / 12); if (type === 'pulse') o.setPeriodicWave(pulse(c, p.pw)); else o.type = type; if (from && p.glide) { o.frequency.setValueAtTime(hz * Math.pow(2, (from - note) / 12), t); o.frequency.exponentialRampToValueAtTime(hz, t + 0.02 + p.glide / 255 * 0.25); } else o.frequency.value = hz; o.detune.value = d; lp.connect(o.detune); g.gain.value = level / 255 / Math.sqrt(det.length); o.connect(g).connect(f1); o.start(t); o.stop(end); };
+  for (const k of ns) for (const d of det) { add('sawtooth', p.saw, note + k, d); add('pulse', p.sq, note + k, d); if (d === 0) add(p.saw + p.sq < 60 ? 'triangle' : 'square', p.sub, note + k - (p.saw + p.sq < 60 ? 0 : 12), 0); }
+  if (p.noise) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = hiss(c); s.loop = true; g.gain.value = p.noise / 255; s.connect(g).connect(f1); s.start(t); s.stop(end); }
+  f1.connect(f2).connect(amp).connect(out); return end;
+};
+const drum = (c, out, kind, t) => { const g = c.createGain(); g.connect(out); if (kind === 'kick') { const o = c.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.09); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32); o.connect(g); o.start(t); o.stop(t + 0.35); } else { const s = c.createBufferSource(), f = c.createBiquadFilter(), hat = kind === 'hat'; s.buffer = hiss(c); f.type = hat ? 'highpass' : 'bandpass'; f.frequency.value = hat ? 8000 : 1700; g.gain.setValueAtTime(hat ? 0.07 : 0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + (hat ? 0.05 : 0.16)); s.connect(f).connect(g); s.start(t); s.stop(t + 0.2); } };
+const BPM = 112, TICK = 60 / BPM / 4;
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, p: ALL[0].p, kind: 'Arpeggio', key: 'A minor', busy: 70, seed: 3, line: makeLine('Arpeggio', 70, 3), playing: false, step: -1, beat: true, err: false }; }
+  componentWillUnmount() { clearInterval(this.t); if (this.c) this.c.close(); }
+  audio() { if (!this.c) { try { this.c = new (window.AudioContext || window.webkitAudioContext)(); this.fx = makeFx(this.c); } catch (e) { this.c = null; this.setState({ err: true }); return false; } } if (this.c.state !== 'running') this.c.resume(); setFx(this.c, this.fx, this.state.p); return true; }
+  midi(d, s = this.state) { const [b, sc] = KEYS[s.key]; return b + sc[d % 7] + 12 * Math.floor(d / 7) + 12 * s.p.oct; }
+  go(on) { clearInterval(this.t); if (!on) { this.setState({ playing: false, step: -1 }); return; } if (!this.audio()) return; this.at = this.c.currentTime + 0.08; this.n = 0; this.last = null; this.q = []; this.setState({ playing: true }); this.t = setInterval(() => this.tick(), 25); }
+  tick() {
+    const c = this.c, s = this.state;
+    while (this.at < c.currentTime + 0.14) { const k = this.n % 16, x = s.line[k]; if (x) { const m = this.midi(x.d); voice(c, this.fx.in, s.p, m, this.at, x.l * TICK, x.v, s.p.poly === 'mono' ? this.last : null); this.last = m; } if (s.beat) { if (k % 4 === 0) drum(c, this.fx.lim, 'kick', this.at); if (k % 8 === 4) drum(c, this.fx.lim, 'clap', this.at); if (k % 4 === 2) drum(c, this.fx.lim, 'hat', this.at); } this.q.push([this.at, k]); this.at += TICK; this.n++; }
+    let now = -1; while (this.q.length && this.q[0][0] <= c.currentTime) now = this.q.shift()[1]; if (now >= 0 && now !== s.step) this.setState({ step: now });
+  }
+  choose(i) { const p = ALL[i].p; this.setState({ i, p }, () => { if (!this.audio()) return; if (!this.state.playing) { const t = this.c.currentTime + 0.05, bass = p.oct < 0, slow = p.a > 90; (slow ? [4] : bass ? [0, 0, 4] : [0, 2, 4, 7]).forEach((d, k) => voice(this.c, this.fx.in, p, this.midi(d), t + k * 0.2, slow ? 1.8 : 0.22, 0.85, null)); } }); }
+  renderVals() {
+    const s = this.state, cur = ALL[s.i], chip = (on) => ({ on, bg: on ? YEL : '#45404E', fg: on ? INK : '#F6F3F8' });
+    const tw = (id, name, k) => ({ id, name, v: s.p[k], set: (e) => { const p = { ...s.p, [k]: Number(e.target.value) }; this.setState({ p }); if (this.c) setFx(this.c, this.fx, p); } });
+    const remake = (o) => { const n = { kind: s.kind, busy: s.busy, seed: s.seed, ...o }; this.setState({ ...n, line: makeLine(n.kind, n.busy, n.seed) }); };
+    return {
+      title: cur.name, why: cur.why, playLabel: s.playing ? 'Stop' : 'Play', toggle: () => this.go(!s.playing),
+      beat: s.beat, beatLabel: s.beat ? 'Drums on' : 'Drums off', beatBg: s.beat ? '#FF7D5C' : 'transparent', beatFg: s.beat ? INK : '#F6F3F8', beatLine: s.beat ? '#FF7D5C' : '#57525F', flipBeat: () => this.setState({ beat: !s.beat }),
+      groups: G.map(([name]) => ({ name, items: ALL.map((x, i) => ({ ...x, i })).filter((x) => x.g === name).map((x) => ({ name: x.name, on: x.i === s.i, bg: x.i === s.i ? INK : 'rgba(255,255,255,0.4)', fg: x.i === s.i ? YEL : INK, pick: () => this.choose(x.i) })) })),
+      lineName: s.kind, keyName: s.key,
+      rows: Array.from({ length: 15 }, (_, r) => { const d = 14 - r, m = this.midi(d); return { name: NN[m % 12] + (Math.floor(m / 12) - 1), weight: d % 7 === 0 ? 700 : 500, cells: s.line.map((x, i) => { const on = !!x && x.d === d; let held = false; for (let k = i - 1; k >= 0 && !on && !held; k--) if (s.line[k]) { held = s.line[k].d === d && k + s.line[k].l > i + 0.3; break; } return { on, aria: NN[m % 12] + ' step ' + (i + 1), bg: on ? (s.playing && s.step === i ? '#FF7D5C' : INK) : held ? 'rgba(23,21,28,0.45)' : s.playing && s.step === i ? '#FFFFFF' : i % 4 ? 'rgba(23,21,28,0.07)' : 'rgba(23,21,28,0.14)', pick: () => { const line = s.line.slice(); line[i] = on ? null : { d, l: 0.85, v: 0.8 }; this.setState({ line }); if (!on && !s.playing && this.audio()) voice(this.c, this.fx.in, s.p, m, this.c.currentTime + 0.03, 0.25, 0.8, null); } }; }) }; }),
+      tweaks: [tw('t-cut', 'Brightness', 'cut'), tw('t-d', 'Fade time', 'd'), tw('t-res', 'Edge', 'res'), tw('t-rl', 'Space', 'rl')],
+      kinds: KINDS.map((name) => ({ name, ...chip(s.kind === name), pick: () => remake({ kind: name }) })), keys: Object.keys(KEYS).map((name) => ({ name: name.replace(' minor', 'm').replace(' major', ''), ...chip(s.key === name), pick: () => this.setState({ key: name }) })),
+      busy: s.busy, setBusy: (e) => remake({ busy: Number(e.target.value) }), fresh: () => remake({ seed: s.seed + 1 + Math.floor(Math.random() * 900) }),
+      vary: () => { const line = s.line.slice(), at = line.map((x, i) => x ? i : -1).filter((i) => i >= 0); for (let k = 0; k < 3 && at.length; k++) { const i = at[Math.floor(Math.random() * at.length)], x = line[i]; line[i] = { ...x, d: Math.max(0, Math.min(14, x.d + [-2, -1, 1, 2][Math.floor(Math.random() * 4)])) }; } this.setState({ line }); },
+      foot: s.err ? 'This browser would not start audio here. Try opening the screen full window.' : 'These are stand-in sounds made in your browser. The S-1 will sound similar in character, but not the same.'
+    };
+  }
+}
+</script>
+</body>
+</html>

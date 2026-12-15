@@ -54,12 +54,13 @@ class Player {
   /** Plays one sound now, for hearing a change as it's made. */
   async tap(e: T8Sound): Promise<void> {
     if (this.playing || this.mode === 'clock') return;
-    if (this.mode === 'app') { this.#voices ??= new Voices(); await this.#voices.ctx.resume(); this.#voices.play(e, this.#voices.ctx.currentTime, this.#stepMs / 1000); } else this.#notes(e, performance.now());
+    if (this.mode === 'app') { this.#voices ??= new Voices(); await this.#voices.ctx.resume(); this.#voices.play(e, this.#voices.ctx.currentTime + 0.005 + e.at * this.#stepMs / 1000, this.#stepMs / 1000); } else this.#notes(e, performance.now());
   }
   #send(b: number[], at: number): void { try { this.#port()?.send(b, at); } catch { this.trouble = 'The T-8 stopped answering.'; } }
   #notes(e: T8Sound, t: number): void {
     const ch = e.kind === 'bass' ? 1 : 9, note = e.kind === 'bass' ? e.note : DRUM_NOTES[e.drum]; if (note === undefined) return;
-    const at = t + e.at * this.#stepMs; this.#send([0x90 | ch, note, e.velocity], at); this.#send([0x80 | ch, note, 0], at + (e.kind === 'bass' ? e.length * this.#stepMs : 40));
+    const at = t + e.at * this.#stepMs; this.#send([0x90 | ch, note, e.velocity], at); // Short enough to end before the closest repeat, a quarter of a step later.
+    this.#send([0x80 | ch, note, 0], at + (e.kind === 'bass' ? e.length * this.#stepMs : Math.min(40, this.#stepMs / 5)));
   }
   #pump(): void {
     if (!this.playing) return; const now = performance.now(), x = this.#next;

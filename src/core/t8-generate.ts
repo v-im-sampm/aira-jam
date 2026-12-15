@@ -1,31 +1,101 @@
 /** Starting points for drums and bass. Each run varies, so pressing the button again gives something new. */
-import { setT8Bass, setT8Hit, T8_DRUMS, type T8Drum } from './meaning.ts';
+import { setT8Bass, setT8Hit, t8Hit, type T8Hit } from './meaning.ts';
 import type { Prm } from './prm.ts';
 
-type Rows = Partial<Record<T8Drum, string>>;
-/** One character a sixteenth: 1 to 9 is loudness, a dot is silence, a letter is a hit that only sometimes appears (a to i for 10 to 90 percent). */
+type Part = 'BD' | 'SD' | 'HT' | 'CH' | 'OH' | 'LT';
+/**
+ * Each style has several parts for every drum. A new pattern combines one of each, then adds its own changes, so there
+ * are thousands of results per style. One character is a sixteenth: 1 to 9 is loudness and a dot is silence.
+ */
+interface Recipe { swing: number[]; parts: Record<Part, string[]> }
+const NONE = '................';
 const STYLES = {
-  House: { shuffle: 0, rows: { BD: '9...9...9...9...', HT: '....8.......8...', CH: '4.5.4.5.4.5.4.5d', OH: '..7...7...7...7.', LT: '..........b....c' } },
-  Techno: { shuffle: 0, rows: { BD: '9...9...9...9...', SD: '.......b......c.', HT: '....6.......6...', CH: '5353535353535353', OH: '..6...6...6...6.', LT: '..d..d..d.d..d..' } },
-  'Hip-hop': { shuffle: 120, rows: { BD: '9......d..9..c..', SD: '....9.......9...', CH: '7.5.7.5c7.5.7.5c', OH: '..............e.' } },
-  Electro: { shuffle: 0, rows: { BD: '9.....9...9..d..', SD: '....9.......9...', HT: '....6.......6..b', CH: '7.7.7.7.7.7.7c7c', OH: '..........7.....', LT: '.......c.....d.d' } },
-  Breaks: { shuffle: 60, rows: { BD: '9.9.......99....', SD: '....9..4.4..9..d', CH: '7.7.7.7.7.7.7.7.', OH: '..........f.....' } },
-  Reggae: { shuffle: 100, rows: { BD: '........9.......', SD: '........9.....b.', CH: '7.7.7.7.7.7.7.7.', OH: '..c.......7.....', HT: '........5.......' } },
-} satisfies Record<string, { shuffle: number; rows: Rows }>;
+  House: { swing: [0, 0, 20, 40], parts: {
+    BD: ['9...9...9...9...', '9...9...9...9..5', '9...9...9..59...', '9...9..59...9...', '9..59...9...9.5.'],
+    SD: [NONE, NONE, '..............3.', '.......3.....3..', '...3..3....3..3.'], HT: ['....8.......8...', '....8.......8..4', '....8..3....8...', '............8...', '....8.......8.4.'],
+    CH: ['4.5.4.5.4.5.4.5.', '5455545554555455', '4..54..54..54..5', '5.655.655.655.65', NONE], OH: ['..7...7...7...7.', '..7...7...7...77', '..........7.....', '......7.......7.', '..7.......7.....'],
+    LT: [NONE, '..........5..5..', '...5..5.........', '......5..5....5.', '.5....5....5....'] } },
+  Techno: { swing: [0, 0, 0, 20], parts: {
+    BD: ['9...9...9...9...', '9...9...9...9.6.', '9...9...9.5.9...', '9..69...9..69...', '9...9..69...9.67'],
+    SD: [NONE, '...3..3....3..3.', '......4.......4.', '..........4..4.4'], HT: ['....6.......6...', '............7...', '....6..3....6.3.', NONE],
+    CH: ['5353535353535353', '..6...6...6...6.', '5.535.535.535.53', '.5.5.5.5.5.5.5.5', '6.36.36.36.36.36'], OH: ['..6...6...6...6.', '......6.......6.', '..............6.', NONE],
+    LT: ['..4..4..4.4..4..', '4..4..4..4..4.4.', '...5...5...5...5', '5.5..5.5..5.5...', NONE] } },
+  'Hip-hop': { swing: [80, 100, 120, 140], parts: {
+    BD: ['9......6..9.....', '9.9.......9..6..', '9..6......99....', '9.....9...9.....', '9.......9.9....6', '9..9..9...9.....'],
+    SD: ['....9.......9...', '....9..3....9..3', '....9.......9.4.', '....9....3..9...'], HT: [NONE, NONE, '....5.......5...', '............6...'],
+    CH: ['7.5.7.5.7.5.7.5.', '7.577.5.7.577.5.', '7575757575757575', '7..57..57..57.5.', '7.5.7.557.5.7.55'], OH: ['..............6.', '......6.........', '..........6.....', NONE],
+    LT: [NONE, NONE, '.............5.5', '..........4.....'] } },
+  Electro: { swing: [0, 0, 0, 20], parts: {
+    BD: ['9.....9...9.....', '9..9......9..9..', '9.....9.9.....9.', '9..9..9....9....', '9.......9..9..9.', '9.9....9..9.....'],
+    SD: ['....9.......9...', '....9.......9..5', '....9..5....9...'], HT: [NONE, '....6.......6...', '....6......66...', '..............66'],
+    CH: ['7.7.7.7.7.7.7.7.', '7757775777577757', '7.77.77.7.77.77.', '7575757575757575', '..7...7...7...7.'], OH: ['..........7.....', '......7.......7.', '..7.......7.....', NONE],
+    LT: ['...5..5.......5.', '..........5.5.55', '.....5.5.....5.5', '5..5..5.5..5..5.', NONE] } },
+  Breaks: { swing: [0, 40, 60, 80], parts: {
+    BD: ['9.9.......99....', '9.9....9..9.....', '9......9..9..9..', '9.9...9...9.9...', '9..9......9.9..9', '9.....9..9.9....'],
+    SD: ['....9..4.4..9..4', '....9..3.3..9...', '....9....4..9.4.', '....9.4..4....9.', '....9..4....9.44'], HT: [NONE, NONE, '....4.......4...'],
+    CH: ['7.7.7.7.7.7.7.7.', '7.777.7.7.777.7.', '7.7.7.7.7.7.7.77', '7575757575757575', '7..77..77.7.7.7.'], OH: [NONE, '..........6.....', '......6.........', '..............6.'],
+    LT: [NONE, NONE, '.............5.5', '...........5.5.5'] } },
+  Reggae: { swing: [60, 80, 100, 120], parts: {
+    BD: ['........9.......', '9...9...9...9...', '9.......9.......', '......6.9.......', '........9.....5.', '9.....5.9.....5.'],
+    SD: ['........9.......', '........9..4....', '........9.....4.', '........9..3..3.'], HT: [NONE, '........5.......', '....4...........', '...4..4.........'],
+    CH: ['7.7.7.7.7.7.7.7.', '7..77..77..77..7', '..7...7...7...7.', '7.5.7.577.5.7.5.', '7.757.757.757.75'], OH: ['..........7.....', '..............7.', '..7.......7.....', '......7.........', NONE],
+    LT: [NONE, '............5.5.', '..........5.55.5', '......5...5.....'] } },
+} satisfies Record<string, Recipe>;
 export type Style = keyof typeof STYLES;
 export const STYLE_NAMES = Object.keys(STYLES) as Style[];
 
+const PARTS: Part[] = ['BD', 'SD', 'HT', 'CH', 'OH', 'LT'];
+const OFF: T8Hit = { on: false, velocity: 0, subStep: 'off', chance: 100, subChance: 100 };
+type Grid = Record<Part, T8Hit[]>;
 const pick = <T>(list: readonly T[], random: () => number): T => list[Math.floor(random() * list.length)]!;
-export function generateDrums(p: Prm, style: Style, random: () => number = Math.random): void {
-  const long = p.int('LENGTH'), { rows, shuffle } = STYLES[style] as { shuffle: number; rows: Rows };
-  for (const drum of T8_DRUMS) for (let s = 1; s <= 32; s++) {
-    const c = rows[drum]?.[(s - 1) % 16] ?? '.', maybe = c >= 'a' && c <= 'i', on = s <= long && (maybe ? random() * 10 < c.charCodeAt(0) - 96 : c !== '.');
-    const base = maybe ? 4 + Math.floor(random() * 3) : Number(c) || 7, loud = base < 9 ? base + Math.floor(random() * 3) - 1 : base;
-    // The last few hats sometimes roll, which keeps a loop from feeling copied.
-    const roll = on && drum === 'CH' && s % 16 >= 13 && random() < 0.15;
-    setT8Hit(p, s, drum, { on, velocity: on ? Math.min(10, Math.max(2, loud)) * 10 : 0, subStep: roll ? '1/2' : 'off', chance: 100, subChance: 100 });
+const strike = (loud: number, random: () => number, more: Partial<T8Hit> = {}): T8Hit => ({ ...OFF, on: true, velocity: Math.min(10, Math.max(2, loud >= 9 ? loud : loud + Math.floor(random() * 3) - 1)) * 10, ...more });
+const read = (p: Prm): Grid => Object.fromEntries(PARTS.map((d) => [d, Array.from({ length: p.int('LENGTH') }, (_, i) => t8Hit(p, i + 1, d))])) as Grid;
+
+/** How different two patterns are in which hits play: 0 is the same, 1 shares nothing. Loudness doesn't count. */
+export function difference(a: Prm, b: Prm): number {
+  const x = read(a), y = read(b); let either = 0, differ = 0;
+  for (const d of PARTS) for (let i = 0; i < Math.max(x[d].length, y[d].length); i++) { const p = x[d][i]?.on ?? false, q = y[d][i]?.on ?? false; if (p || q) either++; if (p !== q) differ++; }
+  return either ? differ / either : 0;
+}
+
+function build(style: Style, long: number, busy: number, random: () => number): Grid {
+  const { parts } = STYLES[style] as Recipe, chosen = Object.fromEntries(PARTS.map((d) => [d, pick(parts[d], random)])) as Record<Part, string>;
+  // The second bar often swaps one part, so 32 steps aren't the same bar twice.
+  const swap = pick(['BD', 'CH', 'OH', 'LT', 'SD'] as const, random), second = { ...chosen, [swap]: pick(parts[swap], random) };
+  const g = Object.fromEntries(PARTS.map((d) => [d, Array.from({ length: long }, (_, i): T8Hit => {
+    const c = (i < 16 ? chosen : second)[d][i % 16]!, loud = Number(c) || 0, strong = i % 4 === 0;
+    if (loud) return loud < 7 && !strong && random() < (1 - busy) * 0.6 ? OFF : strike(loud, random, loud < 7 && random() < 0.2 ? { chance: 50 + 10 * Math.floor(random() * 4) } : {});
+    // Quiet extra hits between the main ones, more of them when it's busier.
+    const extra = { BD: 0.05, SD: 0.09, HT: 0, CH: 0.16, OH: 0, LT: 0.07 }[d] * busy * 1.6; return !strong && random() < extra ? strike(d === 'BD' ? 6 : 3, random, { chance: pick([60, 80, 100], random) }) : OFF;
+  })])) as Grid;
+  if (random() < 0.15 + busy * 0.45 && long >= 8) { // a fill at the end
+    const drum = pick(['SD', 'LT'] as const, random), from = long - pick([2, 3, 4], random);
+    for (let i = from; i < long; i++) if (random() < 0.8) g[drum][i] = strike(4 + Math.round((i - from) * 1.5), random, i === long - 1 && random() < 0.4 ? { subStep: pick(['1/2', '1/3'], random) } : {});
   }
-  p.set('SHUFFLE', shuffle);
+  if (random() < 0.2 + busy * 0.4) { const i = pick(g.CH.map((h, k) => h.on ? k : -1).filter((k) => k % 4 > 1).concat(-1), random); if (i >= 0) g.CH[i] = { ...g.CH[i]!, subStep: pick(['1/2', '1/2', '1/3', '1/4'], random) }; }
+  tidy(g); return g;
+}
+/** The T-8's hats are one instrument, so an open hat replaces a closed one. Something always plays near the start. */
+function tidy(g: Grid): void { g.OH.forEach((h, i) => { if (h.on) g.CH[i] = OFF; }); if (!PARTS.some((d) => g[d].some((h) => h.on))) g.BD[0] = { ...OFF, on: true, velocity: 90 }; }
+function write(p: Prm, g: Grid): void { for (const d of PARTS) for (let s = 1; s <= 32; s++) setT8Hit(p, s, d, g[d][s - 1] ?? OFF); for (let s = 1; s <= 32; s++) { setT8Hit(p, s, 'CY', OFF); setT8Hit(p, s, 'AC', s <= g.BD.length && (s - 1) % 8 === 0 && g.BD[s - 1]!.on ? { ...OFF, on: true, velocity: 70 } : OFF); } }
+
+/** A new drum pattern, clearly different from the one it replaces. `busy` is 0 to 1. */
+export function generateDrums(p: Prm, style: Style, busy = 0.6, random: () => number = Math.random): void {
+  const before = p.clone(), long = p.int('LENGTH'); let best: Prm | undefined, far = -1;
+  for (let k = 0; k < 24 && far < 0.5; k++) { const next = p.clone(); write(next, build(style, long, busy, random)); const d = difference(before, next); if (d > far) { far = d; best = next; } }
+  for (let s = 1; s <= 32; s++) p.set(`STEP ${s}`, best!.raw(`STEP ${s}`));
+  p.set('SHUFFLE', pick(STYLES[style].swing, random));
+}
+/** Keeps the pattern but adds, drops or moves a few hits. The first beat and the loudest hits stay put. */
+export function varyDrums(p: Prm, random: () => number = Math.random): void {
+  const before = p.clone(), g = read(p), long = p.int('LENGTH'), goal = 3 + Math.floor(random() * 3);
+  for (let k = 0, done = 0; k < 200 && done < goal; k++) {
+    const d = pick(PARTS, random), i = Math.floor(random() * long), h = g[d][i]!, used = g[d].some((x) => x.on); if (i === 0 || !used) continue;
+    if (h.on) { if (h.velocity >= 90 && random() < 0.8) continue; const to = i + (random() < 0.5 ? 1 : -1); g[d][i] = OFF; if (random() < 0.6 && to > 0 && to < long && !g[d][to]!.on) g[d][to] = h; done++; }
+    else if (random() < 0.5) { g[d][i] = strike(d === 'BD' ? 7 : 4, random); done++; }
+  }
+  tidy(g); for (const d of PARTS) g[d].forEach((h, i) => setT8Hit(p, i + 1, d, h));
+  if (difference(before, p) === 0) { const i = Math.min(long, 3); setT8Hit(p, i, 'CH', t8Hit(p, i, 'CH').on ? OFF : { ...OFF, on: true, velocity: 50 }); }
 }
 
 export const SCALES = { minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11] } as const;

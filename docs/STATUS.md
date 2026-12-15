@@ -6,14 +6,17 @@ Last updated December 15, 2026.
 
 - **Library.** Add backups as zips or folders, or read a unit directly. Every pattern is drawn. Compare two dates, copy one pattern to another slot, put a whole backup back, add notes, export everything.
 - **Transfer.** Guided back up, write and check for all four units, with a hand-copy route for browsers that can't open drives.
-- **T-8 editor.** Drums and bass: loudness, chance, repeats, flam, accents, slides, holds, separate lengths, swing, undo. Six drum styles and a bass line generator that follows a key. Changes are kept automatically and wait for the next write.
+- **T-8 editor.** Drums and bass: loudness, chance, repeats, flam, accents, slides, holds, separate lengths, swing, undo. A drum generator with six styles, where each press gives a clearly different rhythm, a smaller "change a little", and a bass line generator that follows a key. Changes are kept automatically and wait for the next write.
 - **T-8 playback.** Three ways: stand-in sounds in the browser, the T-8's own sounds over MIDI, or the T-8's own sequencer following Jam's clock.
 - **Tests.** Core tests pass on made-up files and on a real set from all four units (272 files). Browser tests cover whole journeys on a pretend drive.
 
 ## Not proven
 
-Nobody has run this on a real unit yet. The owner needs to check:
+Writing to a unit hasn't been tried yet. The owner needs to check:
 
+- [x] T-8 playback over USB works (owner, December 15, 2026). Which of the two modes wasn't said.
+- [ ] T-8 sounds: do loudness, repeats and flam change what the T-8 plays? Jam sends the right notes, but how the T-8 responds to note loudness is unconfirmed.
+- [ ] T-8: is a stored loudness of 0 really silent? Jam treats it that way.
 - [ ] T-8: back up, copy a pattern to a spare slot, write, press ACCENT, then "Check it".
 - [ ] The same on the J-6, S-1 and P-6.
 - [ ] P-6: does a backup really leave out empty patterns? One real backup had 16 of 64.

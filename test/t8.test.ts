@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { Backup } from '../src/core/backup.ts'; import { setT8Bass, setT8Hit, t8Bass, t8Hit, T8_DRUMS } from '../src/core/meaning.ts';
-import { generateBass, generateDrums, inKey, STYLE_NAMES } from '../src/core/t8-generate.ts'; import { t8Step } from '../src/core/t8-play.ts';
+import { difference, generateBass, generateDrums, inKey, STYLE_NAMES, varyDrums } from '../src/core/t8-generate.ts'; import { hitSounds, t8Step } from '../src/core/t8-play.ts';
 import { sampleBackup } from './fixtures.ts'; import { load } from './backups.ts';
 const pattern = (i = 0) => { const b = Backup.from(sampleBackup('t8')); return { drums: b.read(i, 'rhythm'), bass: b.read(i, 'bass') }; };
 const blank = () => { const p = pattern(); for (let s = 1; s <= 32; s++) { setT8Bass(p.bass, s, { kind: 'rest' }); for (const d of T8_DRUMS) setT8Hit(p.drums, s, d, { on: false, velocity: 0, subStep: 'off', chance: 100, subChance: 100 }); } p.drums.set('SHUFFLE', 0); p.drums.set('LENGTH', 16); p.bass.set('LENGTH', 16); return p; };
@@ -24,7 +24,17 @@ test('bass: holds lengthen a note, slides reach the next one, and it loops on it
 });
 test('generated patterns are valid, in key, inside the length, and differ each time', () => {
   const key = { root: 9, scale: 'minor' } as const;
-  for (const style of STYLE_NAMES) for (let k = 0; k < 20; k++) { const p = pattern(k % 4), n = p.drums.int('LENGTH'); generateDrums(p.drums, style); generateBass(p.bass, key, k / 20); let on = 0; for (let s = 1; s <= 32; s++) { for (const d of T8_DRUMS) if (t8Hit(p.drums, s, d).on) { on++; assert.ok(s <= n); } const b = t8Bass(p.bass, s); if (b.kind === 'note') assert.ok(inKey(b.note, key)); } assert.ok(on > 2, style); assert.notEqual(t8Bass(p.bass, 1).kind, 'rest'); }
+  for (const style of STYLE_NAMES) for (let k = 0; k < 20; k++) { const p = pattern(k % 4), n = p.drums.int('LENGTH'); generateDrums(p.drums, style, k / 20); generateBass(p.bass, key, k / 20); let on = 0; for (let s = 1; s <= 32; s++) { for (const d of T8_DRUMS) if (t8Hit(p.drums, s, d).on) { on++; assert.ok(s <= n); } const b = t8Bass(p.bass, s); if (b.kind === 'note') assert.ok(inKey(b.note, key)); } assert.ok(on > 2, style); assert.notEqual(t8Bass(p.bass, 1).kind, 'rest'); }
   const a = pattern(), b = pattern(); generateBass(a.bass, key); generateBass(b.bass, key); assert.notEqual(a.bass.toString(), b.bass.toString());
 });
 test('every T-8 pattern can be played through', () => { const b = Backup.from(load('t8')); let n = 0; for (let i = 0; i < 64; i++) { const p = { drums: b.read(i, 'rhythm'), bass: b.read(i, 'bass') }; for (let s = 0; s < 64; s++) for (const e of t8Step(p, s)) { n++; assert.ok(e.velocity >= 1 && e.velocity <= 127 && e.at >= 0 && e.at < 2); } } assert.ok(n > 1000); });
+test('new drums are clearly different from what they replace, in which hits play and not just how loud', () => {
+  for (const style of STYLE_NAMES) for (const long of [8, 16, 32]) {
+    const p = pattern().drums; p.set('LENGTH', long); generateDrums(p, style); const seen = new Set<string>(); let least = 1;
+    for (let k = 0; k < 40; k++) { const was = p.clone(); generateDrums(p, style); least = Math.min(least, difference(was, p)); seen.add(T8_DRUMS.map((d) => Array.from({ length: long }, (_, i) => t8Hit(p, i + 1, d).on ? 1 : 0).join('')).join()); }
+    assert.ok(least >= 0.3, `${style} ${long}: ${least.toFixed(2)}`); assert.ok(seen.size >= 38, `${style} ${long}: ${seen.size} of 40 were different`);
+  }
+});
+test('busier settings make more hits', () => { for (const style of STYLE_NAMES) { const hits = (busy: number): number => { let n = 0; for (let k = 0; k < 60; k++) { const p = pattern().drums; p.set('LENGTH', 16); generateDrums(p, style, busy); for (let s = 1; s <= 16; s++) for (const d of T8_DRUMS) if (d !== 'AC' && t8Hit(p, s, d).on) n++; } return n; }; assert.ok(hits(1) > hits(0) * 1.15, style); } });
+test('a small change keeps most of the pattern and the first beat', () => { for (let k = 0; k < 100; k++) { const p = pattern(k % 16).drums; generateDrums(p, STYLE_NAMES[k % 6]!); const was = p.clone(); varyDrums(p); const d = difference(was, p); assert.ok(d > 0 && d < 0.6, String(d)); assert.equal(t8Hit(p, 1, 'BD').on, t8Hit(was, 1, 'BD').on); assert.equal(p.raw('SHUFFLE'), was.raw('SHUFFLE')); } });
+test('loudness 0 and chance 0 are silent, and repeats end before the next one', () => { assert.deepEqual(hitSounds('BD', { ...hit, velocity: 0, subStep: '1/2' }, { accent: true }), []); assert.deepEqual(hitSounds('BD', { ...hit, chance: 0, subStep: '1/2' }), []); assert.equal(hitSounds('BD', { ...hit, subStep: '1/4' }).length, 4); });

@@ -2,7 +2,8 @@
   import { onDestroy, untrack } from 'svelte';
   import { noteName, setT8Bass, setT8Hit, t8Bass, t8Hit, type T8Bass, type T8Drum, type T8Hit } from '../core/meaning.ts';
   import { Prm } from '../core/prm.ts';
-  import { generateBass, generateDrums, inKey, STYLE_NAMES, type Key, type Style } from '../core/t8-generate.ts';
+  import { hitSounds } from '../core/t8-play.ts';
+  import { generateBass, generateDrums, inKey, varyDrums, STYLE_NAMES, type Key, type Style } from '../core/t8-generate.ts';
   import { samePattern } from '../core/summary.ts';
   import { Backup } from '../core/backup.ts';
   import { changeAsFiles } from '../core/transfer.ts';
@@ -18,7 +19,8 @@
 
   let drums = $state.raw<Prm | undefined>(), bass = $state.raw<Prm | undefined>();
   let past = $state.raw<[string, string][]>([]), future = $state.raw<[string, string][]>([]);
-  let sel = $state<{ row: T8Drum | 'bass'; step: number }>({ row: 'BD', step: 1 });
+  /** Step 0 means nothing is picked yet, so the first tap never removes anything. */
+  let sel = $state<{ row: T8Drum | 'bass'; step: number }>({ row: 'BD', step: 0 });
   /** The bass grid shows notes from `low` up to `low + span`. */
   let low = $state(33), span = $state(24);
   let page = $state(0), style = $state<Style>('House'), busy = $state(60);
@@ -32,7 +34,7 @@
   $effect(() => { const id = `${app.slot} ${saved?.id}`; if (base && id !== opened) { opened = id; untrack(() => load(app.slot)); } });
   function load(i: number): void {
     const w = app.waiting.t8?.find((c) => c.to === i); drums = w ? Prm.parse(w.files.rhythm!) : base!.read(i, 'rhythm'); bass = w ? Prm.parse(w.files.bass!) : base!.read(i, 'bass');
-    past = []; future = []; page = 0; fit();
+    past = []; future = []; page = 0; sel = { row: 'BD', step: 0 }; fit();
   }
   /** Puts the bass notes in view. */
   function fit(): void { const n = Array.from({ length: 32 }, (_, i) => t8Bass(bass!, i + 1)).flatMap((b) => b.kind === 'note' ? [b.note] : []); low = n.length ? Math.max(12, Math.min(...n) - ((Math.min(...n) - key.root) % 12 + 12) % 12) : 24 + key.root; span = Math.max(24, n.length ? Math.max(...n) - low : 0); }
@@ -44,7 +46,7 @@
   const hidden = $derived(bass ? Array.from({ length: bassLong }, (_, i) => t8Bass(bass!, i + 1)).filter((b) => b.kind === 'note' && (b.note < low || b.note > low + span)).length : 0);
   /** The note sounding at each step, so holds can be drawn as one long bar. */
   const line = $derived.by(() => { let n: number | undefined; return Array.from({ length: 32 }, (_, i) => { const b: T8Bass = bass ? t8Bass(bass, i + 1) : { kind: 'rest' }; if (b.kind === 'note') n = b.note; else if (b.kind === 'rest') n = undefined; return { b, n }; }); });
-  const hit = $derived(drums && sel.row !== 'bass' ? t8Hit(drums, sel.step, sel.row) : undefined), picked = $derived(bass && sel.row === 'bass' ? t8Bass(bass, sel.step) : undefined);
+  const hit = $derived(drums && sel.step && sel.row !== 'bass' ? t8Hit(drums, sel.step, sel.row) : undefined), picked = $derived(bass && sel.row === 'bass' ? t8Bass(bass, sel.step) : undefined);
   const now = $derived(player.step < 0 ? 0 : player.step % long + 1), bassNow = $derived(player.step < 0 ? 0 : player.step % bassLong + 1);
 
   /** Every change goes through here. Edits to the same thing in quick succession undo together. */
@@ -73,7 +75,9 @@
     const h = t8Hit(drums!, step, row), again = sel.row === row && sel.step === step; sel = { row, step };
     if (h.on && !again) return hear(h); edit(`${row}${step}`, (d) => setT8Hit(d, step, row, h.on ? OFF : { ...OFF, on: true, velocity: 80 })); if (!h.on) hear({ ...OFF, on: true, velocity: 80 });
   }
-  function hear(h: T8Hit): void { if (sel.row !== 'bass' && sel.row !== 'AC') void player.tap({ kind: 'drum', drum: sel.row, velocity: 10 + h.velocity * 0.9, at: 0 }); }
+  function hear(h: T8Hit): void { if (sel.row !== 'bass' && sel.row !== 'AC') for (const e of hitSounds(sel.row, { ...h, chance: 100 }, { flam: drums!.int('FLAM') / 200 })) void player.tap(e); }
+  /** Plays the hit once a slider is let go, so a change is heard without starting the whole pattern. */
+  const heard = (): void => { if (hit) hear(hit); };
   const change = (x: Partial<T8Hit>): void => { const { row, step } = sel; if (row !== 'bass' && hit) edit(`${row}${step}${Object.keys(x)}`, (d) => setT8Hit(d, step, row, { ...hit, ...x })); };
   function note(n: number, step: number): void {
     const b = t8Bass(bass!, step), same = b.kind === 'note' && b.note === n, again = sel.row === 'bass' && sel.step === step; sel = { row: 'bass', step };
@@ -128,14 +132,16 @@
 
       <aside>
         <section class="on-color pick" aria-label="Selected step">
-          {#if sel.row !== 'bass' && hit}<h2>{ROWS.find(([r]) => r === sel.row)![1]}, step {sel.step}</h2>
+          {#if player.mode === 'clock' && changed}<div class="notyet"><p><strong>You&rsquo;re hearing the stored pattern.</strong> The T-8&rsquo;s sequencer can&rsquo;t play changes until you write them.</p><button class="btn solid" onclick={() => player.setMode('notes')}>Use T-8 sounds instead</button></div>{/if}
+          {#if !sel.step}<h2>Pick a step</h2><p>Tap a hit or a note to change it. Tap an empty square to add one.</p>
+          {:else if sel.row !== 'bass' && hit}<h2>{ROWS.find(([r]) => r === sel.row)![1]}, step {sel.step}</h2>
             {#if !hit.on}<p>Tap an empty square to add a hit. Tap a hit to pick it, and again to remove it.</p>
             {:else if sel.row === 'AC'}<p>Everything on this step plays louder.</p>
             {:else}
-              <label><span>Loudness <b class="val">{hit.velocity / 10} of 10</b></span><input type="range" min="0" max="10" value={hit.velocity / 10} oninput={(e) => change({ velocity: e.currentTarget.valueAsNumber * 10 })}></label>
+              <label><span>Loudness <b class="val">{hit.velocity / 10} of 10</b></span><input type="range" min="0" max="10" value={hit.velocity / 10} oninput={(e) => change({ velocity: e.currentTarget.valueAsNumber * 10 })} onchange={heard}></label>
               <label><span>Chance <b class="val">{hit.chance}%</b></span><input type="range" min="0" max="10" value={hit.chance / 10} oninput={(e) => change({ chance: e.currentTarget.valueAsNumber * 10 })}></label>
-              <p>How often this hit plays. Lower it on a hi-hat to make a loop feel less mechanical.</p>
-              <div><h3>Repeats</h3><div class="opts" role="group" aria-label="Repeats">{#each [['off', 'One'], ['1/2', '2'], ['1/3', '3'], ['1/4', '4'], ['flam', 'Flam']] as const as [v, name]}<button aria-pressed={hit.subStep === v} onclick={() => { change({ subStep: v }); }}>{name}</button>{/each}</div></div>
+              <p>{hit.velocity === 0 ? 'At loudness 0 this hit is silent.' : hit.chance === 0 ? 'At 0% this hit never plays, and neither do its repeats.' : 'How often this hit plays. Lower it on a hi-hat to make a loop feel less mechanical.'}</p>
+              <div><h3>Repeats</h3><div class="opts" role="group" aria-label="Repeats">{#each [['off', 'One'], ['1/2', '2'], ['1/3', '3'], ['1/4', '4'], ['flam', 'Flam']] as const as [v, name]}<button aria-pressed={hit.subStep === v} onclick={() => { change({ subStep: v }); heard(); }}>{name}</button>{/each}</div></div>
               {#if hit.subStep !== 'off' && hit.subStep !== 'flam'}<label><span>Chance of each repeat <b class="val">{hit.subChance}%</b></span><input type="range" min="0" max="10" value={hit.subChance / 10} oninput={(e) => change({ subChance: e.currentTarget.valueAsNumber * 10 })}></label>{/if}
             {/if}
           {:else if picked}<h2>Bass, step {sel.step}</h2>
@@ -147,9 +153,10 @@
           {/if}
         </section>
         <section class="make"><h2>Make me a pattern</h2>
-          <div class="styles" role="group" aria-label="Style">{#each STYLE_NAMES as s}<button aria-pressed={style === s} onclick={() => { style = s; }}>{s}</button>{/each}</div>
-          <button class="btn gen" onclick={() => edit(`gen${performance.now()}`, (d) => generateDrums(d, style))}>New drums</button>
-          <label><span>How busy the bass is <b class="val">{busy}%</b></span><input type="range" min="0" max="100" step="10" bind:value={busy}></label>
+          <label><span>How busy <b class="val">{busy}%</b></span><input type="range" min="0" max="100" step="10" bind:value={busy}></label>
+          <div class="styles" role="group" aria-label="Drum style">{#each STYLE_NAMES as s}<button aria-pressed={style === s} onclick={() => { style = s; }}>{s}</button>{/each}</div>
+          <button class="btn gen" onclick={() => edit(`gen${performance.now()}`, (d) => generateDrums(d, style, busy / 100))}>New drums</button>
+          <button class="btn" onclick={() => edit(`vary${performance.now()}`, (d) => varyDrums(d))}>Change the drums a little</button>
           <button class="btn gen" onclick={() => { edit(`gen${performance.now()}`, (_, b) => generateBass(b, key, busy / 100)); fit(); }}>New bass line</button>
           <label><span>Swing <b class="val">{Math.round(drums.int('SHUFFLE') / 2)}%</b></span><input type="range" min="0" max="200" step="20" value={drums.int('SHUFFLE')} oninput={(e) => edit('SHUFFLE', (d) => d.set('SHUFFLE', e.currentTarget.valueAsNumber))}></label>
         </section>
@@ -192,6 +199,7 @@
   .big { font-size: 34px; } p.big { font-weight: 700; line-height: 1; } aside .btn.big { font-size: 18px; }
   .opts, .styles { display: flex; flex-wrap: wrap; gap: 6px; } .opts button { flex: 1; min-height: 44px; padding: 0 8px; border: 1.5px solid var(--ink); border-radius: 12px; background: transparent; font-weight: 600; } .opts button[aria-pressed='true'] { background: var(--ink); color: #fff; }
   .styles { display: grid; grid-template-columns: 1fr 1fr; } .styles button { min-height: 44px; border: 0; border-radius: 12px; background: #3d3945; font-weight: 600; } .styles button:hover { background: #4b4654; } .styles button[aria-pressed='true'] { background: var(--light); color: var(--ink); }
+  .notyet { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border-radius: 14px; background: #e4dfea; }
   .btn.gen { border-color: #ff7d5c; background: #ff7d5c; color: var(--ink); font-weight: 700; } .btn.gen:hover:not(:disabled) { background: #ff9276; }
   @media (max-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr); } aside .pick { order: -1; } }
   @media (max-width: 640px) { .grid { padding: 16px; } .cells { grid-template-columns: 76px repeat(16, 44px); min-width: 0; width: max-content; } em { display: none; } .name { position: sticky; left: -5px; z-index: 2; padding-left: 5px; background: #ff7d5c; font-size: 15px; } }
